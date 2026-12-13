@@ -19,7 +19,9 @@ Satu file HTML, ringan, dan **full offline** (nggak butuh internet sama sekali).
   atur energi baik-baik, kayak main hero kabel beneran.
 - Cara lama juga bisa: tahan-geser di mana saja di layar, lepas buat nembak.
 
-## Fitur (v1.2)
+## Fitur (v1.3)
+
+- ✨ **Upgrade visual v1.3:** parallax kota neon 3 lapis, langit gradien + nebula + bintang berkelip + bulan bercahaya, jendela gedung hangat/dingin, bayangan kontak, squash & stretch, jejak syal, garis kecepatan, tebasan melengkung, partikel additive (dibatasi 220 biar ringan), monster gradien dengan ciri khas per tipe (kristal shooter, sirip dasher, aura bos), cincin level-up, vignette sinematik, UI lebih halus. Gameplay tidak berubah, tetap offline & ringan.
 
 - 👹 **Monster bisa menyerang**: tipe normal (kontak), dasher (menerjang),
   dan shooter (nembak proyektil)
