@@ -804,21 +804,29 @@ function update(dt){
   // batas kecepatan biar tetap terkendali
   var sp=Math.hypot(player.vx,player.vy),MAX=980;
   if(sp>MAX){player.vx*=MAX/sp;player.vy*=MAX/sp;}
+  var prevBottom=player.y+player.r;
   player.x+=player.vx*dt;player.y+=player.vy*dt;
+  if(!isFinite(player.x)||!isFinite(player.y)){player.x=480;player.y=430;player.vx=0;player.vy=0;player.cables.length=0;}
   if(player.vx>20)player.face=1;else if(player.vx<-20)player.face=-1;
   player.swing+=dt*(player.grounded?2:9);
   // tabrakan gedung sederhana: mendarat di atas, pantul di sisi
   var wasGrounded=player.grounded;player.grounded=false;
   for(var i=0;i<buildings.length;i++){
     var b=buildings[i];
-    // selama kabel aktif, jangan mendarat/membatalkan kabel (dulu kabel horizontal dari atap langsung ke-reset)
-    if(player.cables.length===0&&player.x>b.x-8&&player.x<b.x+b.w+8&&player.y+player.r>b.y&&player.y+player.r<b.y+34&&player.vy>=0){
-      player.y=b.y-player.r;player.vy=0;player.vx*=Math.pow(.02,dt);player.grounded=true;player.cables.length=0;
+    // mendarat swept (anti tembus di kecepatan tinggi); kabel TIDAK dibatalkan,
+    // tarikan kabel tetap bisa mengangkat lagi dari atap/tanah (fix v1.6 bukit hitam:
+    // dulu selama kabel aktif pemain bisa jatuh menembus tanah tanpa batas bawah)
+    if(player.x>b.x-8&&player.x<b.x+b.w+8&&player.vy>=0&&prevBottom<=b.y+10&&player.y+player.r>=b.y){
+      player.y=b.y-player.r;player.vy=0;
+      if(player.cables.length===0)player.vx*=Math.pow(.02,dt);
+      player.grounded=true;
     }
   }
   if(player.x<18){player.x=18;player.vx=Math.abs(player.vx)*.6;}
   if(player.x>W-18){player.x=W-18;player.vx=-Math.abs(player.vx)*.6;}
   if(player.y<16){player.y=16;player.vy=Math.abs(player.vy)*.4;}
+  // batas bawah mutlak: tanah di y=470, pemain tidak pernah jatuh ke bawah arena
+  if(player.y>470-player.r){player.y=470-player.r;if(player.vy>0)player.vy=0;player.grounded=true;}
   if(player.grounded&&!wasGrounded){
     combo=0;burst(player.x,player.y+14,'#94a3b8',5);
     if(gameMode==='endless'&&elapsed>1){
@@ -998,7 +1006,7 @@ function drawStickman(){
   // bayangan kontak (grounding) di atap/tanah di bawah pemain
   var groundY=470;for(var gi=0;gi<buildings.length;gi++){var gb=buildings[gi];
     if(x>=gb.x&&x<=gb.x+gb.w&&gb.y>=y&&gb.y<groundY)groundY=gb.y;}
-  var shScale=Math.max(.35,1-(groundY-y)/420);
+  var shScale=Math.max(.35,Math.min(1,1-(groundY-y)/420)); // clamp: bayangan tidak membesar tak terbatas
   ctx.save();ctx.fillStyle='rgba(2,6,18,'+(.42*shScale)+')';
   ctx.beginPath();ctx.ellipse(x,groundY+7,30*shScale,7*shScale,0,0,6.29);ctx.fill();ctx.restore();
   // jejak syal berkibar
