@@ -1,0 +1,18 @@
+# Build artifacts
+apk-build/
+*.idsig
+*.unaligned.apk
+*.aligned.apk
+
+# Keystores & secrets — JANGAN pernah commit
+*.keystore
+*.jks
+*.pem
+*.key
+.env
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
