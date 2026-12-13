@@ -83,6 +83,21 @@ Hasilnya `stickman-kabel-v3.apk` di folder repo. Catatan: kalau mengubah
 `index.html`, salin juga ke `apk-project/app/src/main/assets/index.html`
 sebelum build (script build melakukannya otomatis).
 
+## Versi Python (desktop) 🐍
+
+Ada juga port Python pakai pygame di folder [`python/`](python/) —
+gameplay sama (multi-kabel, monster menyerang, bos, Mode Menara, toko
+skin/kabel/perlengkapan, fragment), kontrol mouse: tahan klik kiri buat
+membidik, lepas buat menembak kabel.
+
+```bash
+cd python
+pip install pygame
+python stickman_kabel.py
+```
+
+Detail kontrol & fitur: [`python/README.md`](python/README.md).
+
 ## Lisensi
 
 [MIT](LICENSE)
