@@ -9,14 +9,13 @@
   html,body{width:100%;height:100%;overflow:hidden;background:#0b1020;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#fff;touch-action:none;overscroll-behavior:none}
   #wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:radial-gradient(120% 120% at 50% 0%,#16213f 0%,#0b1020 60%)}
   canvas{display:block;border-radius:10px;box-shadow:0 10px 40px rgba(0,0,0,.55);touch-action:none}
-  #hud{position:fixed;top:0;left:0;right:0;padding:10px 12px;display:flex;gap:8px;align-items:flex-start;justify-content:space-between;pointer-events:none;z-index:5}
-  .pill{background:linear-gradient(160deg,rgba(22,34,64,.88),rgba(10,16,34,.78));border:1px solid rgba(45,212,191,.5);border-radius:999px;padding:5px 10px;font-weight:800;font-size:13.5px;letter-spacing:.3px;white-space:nowrap;box-shadow:0 4px 14px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.14);backdrop-filter:blur(3px)}
-  .pill small{display:block;font-size:10px;font-weight:700;color:#8be9dd;letter-spacing:1.2px}
-  #energyWrap{flex:1;max-width:270px;min-width:130px;background:rgba(10,16,34,.72);border:1px solid rgba(45,212,191,.45);border-radius:14px;padding:7px 10px}
-  #energyWrap small{font-size:10px;font-weight:700;color:#8be9dd;letter-spacing:1.2px}
-  #energyBar,#hpBar,#xpBar{height:10px;border-radius:999px;background:#1e2a4a;overflow:hidden;margin-top:3px}#hpFill{height:100%;background:linear-gradient(90deg,#fb7185,#f43f5e);border-radius:999px;transition:width .12s}#xpFill{height:100%;background:linear-gradient(90deg,#a78bfa,#fbbf24);border-radius:999px;transition:width .12s}#xpBar{height:6px}
-  #energyBar{height:10px;border-radius:999px;background:#1e2a4a;overflow:hidden;margin-top:3px}
-  #energyFill{height:100%;width:100%;border-radius:999px;background:linear-gradient(90deg,#2dd4bf,#a3e635);transition:width .08s linear}
+  #hud{position:fixed;top:0;left:0;right:0;padding:6px 8px;display:flex;gap:5px;align-items:flex-start;justify-content:space-between;pointer-events:none;z-index:5}
+  .pill{background:linear-gradient(160deg,rgba(22,34,64,.88),rgba(10,16,34,.78));border:1px solid rgba(45,212,191,.5);border-radius:999px;padding:3px 8px;font-weight:800;font-size:12px;letter-spacing:.3px;white-space:nowrap;box-shadow:0 4px 14px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.14);backdrop-filter:blur(3px)}
+  .pill small{display:block;font-size:8.5px;font-weight:700;color:#8be9dd;letter-spacing:1.2px}
+  #energyWrap{flex:1;max-width:185px;min-width:118px;background:rgba(10,16,34,.72);border:1px solid rgba(45,212,191,.45);border-radius:10px;padding:4px 8px 5px}
+  #energyWrap small{font-size:8.5px;font-weight:700;color:#8be9dd;letter-spacing:1.2px}
+  #energyBar,#hpBar,#xpBar{height:6px;border-radius:999px;background:#1e2a4a;overflow:hidden;margin:1px 0 2px}#hpFill{height:100%;background:linear-gradient(90deg,#fb7185,#f43f5e);border-radius:999px;transition:width .12s}#xpFill{height:100%;background:linear-gradient(90deg,#a78bfa,#fbbf24);border-radius:999px;transition:width .12s}#xpBar{height:4px}#ultBar{height:5px;border-radius:999px;background:#1e2a4a;overflow:hidden;margin:1px 0 0}#ultFill{height:100%;width:0;background:linear-gradient(90deg,#e879f9,#fbbf24);border-radius:999px;transition:width .15s}
+    #energyFill{height:100%;width:100%;border-radius:999px;background:linear-gradient(90deg,#2dd4bf,#a3e635);transition:width .08s linear}
   #energyFill.low{background:linear-gradient(90deg,#fb7185,#f59e0b)}
   #btns{position:fixed;left:12px;bottom:12px;display:flex;gap:8px;z-index:6}
   button{pointer-events:auto;border:0;border-radius:999px;padding:12px 18px;font-size:15px;font-weight:900;background:linear-gradient(180deg,#5eead4,#14b8a6);color:#04211c;box-shadow:0 6px 18px rgba(45,212,191,.4),inset 0 1px 0 rgba(255,255,255,.55);cursor:pointer;transition:transform .08s,filter .15s}button:hover{filter:brightness(1.07)}
@@ -47,6 +46,13 @@
   #diffDesc,#modeDesc{font-size:12.5px!important;color:#8be9dd!important;margin:4px 0 0!important;min-height:17px}
   #muteCard{position:absolute;top:12px;right:12px;padding:7px 12px;font-size:12.5px;background:#1e2a4a;color:#cbd5e1;box-shadow:none}
   #card{position:relative}
+  #statusBox{text-align:left;background:#0b1428;border-radius:14px;padding:10px 12px;margin:8px 0;font-size:13px;line-height:1.5}
+  #statusBox h3{font-size:13px;color:#67e8f9;margin:2px 0 6px;letter-spacing:.5px}
+  .statGrid{display:grid;grid-template-columns:1fr 1fr;gap:4px 12px}
+  #statusToggle{background:#164e63;color:#cffafe;box-shadow:none}
+  #ultBtn{position:fixed;left:14px;bottom:76px;z-index:7;width:74px;height:74px;border-radius:50%;padding:2px;font-size:11px;line-height:1.15;background:radial-gradient(circle at 35% 30%,#475569,#1e293b);color:#94a3b8;box-shadow:0 6px 18px rgba(0,0,0,.5)}
+  #ultBtn.ready{background:radial-gradient(circle at 35% 30%,#f0abfc,#a21caf 70%);color:#fff;box-shadow:0 0 26px rgba(232,121,249,.95),0 0 10px rgba(251,191,36,.8);animation:ultPulse .7s infinite alternate}
+  @keyframes ultPulse{from{transform:scale(1)}to{transform:scale(1.09)}}
   .selLabel{text-align:left;font-size:11px;font-weight:800;letter-spacing:1.2px;color:#8be9dd;margin-top:12px}
 </style>
 </head>
@@ -55,21 +61,22 @@
 
 <div id="hud" class="hidden">
   <div class="pill"><small>SKOR</small><span id="score">0</span></div>
-  <div id="energyWrap"><small id="hpLabel">❤️ HP 100/100</small><div id="hpBar"><div id="hpFill"></div></div><small>ENERGI KABEL</small><div id="energyBar"><div id="energyFill"></div></div><small id="xpLabel">⭐ LV 1</small><div id="xpBar"><div id="xpFill"></div></div></div>
+  <div id="energyWrap"><small id="hpLabel">❤️ HP 100/100</small><div id="hpBar"><div id="hpFill"></div></div><small>⚡ ENERGI</small><div id="energyBar"><div id="energyFill"></div></div><small id="xpLabel">⭐ LV 1</small><div id="xpBar"><div id="xpFill"></div></div><small id="ultLabel">🌪️ ULTIMATE 0%</small><div id="ultBar"><div id="ultFill"></div></div></div>
   <div class="pill"><small>COMBO</small><span id="combo">x0</span></div>
   <div class="pill"><small>WAKTU</small><span id="time">60</span></div>
-  <div class="pill"><small>🪙 GOLD</small><span id="goldHud">0</span></div>
+  <div class="pill"><small>🪙 GOLD • 💎</small><span id="goldHud">0</span> • <span id="diaHud">0</span></div>
   <div class="pill hidden" id="floorPill"><small>🗼 LANTAI</small><span id="floorHud">1</span></div>
   <div class="pill"><small>MODE • LEVEL</small><span id="modeHud">Timer</span> • <span id="diffHud">Normal</span></div>
   <div class="pill hidden" id="livesPill"><small>NYAWA</small><span id="lives">❤️❤️❤️</span></div>
 </div>
+<button id="ultBtn" class="hidden" type="button">🌪️<br>ULTI<br><span id="ultPct">0%</span></button>
 <div id="btns" class="hidden"><button class="muteBtn" type="button">🔊</button><button id="menuBtn" type="button">☰ Menu</button><button id="restartBtn" type="button">↻ Ulang</button></div>
 
 <div id="overlay">
   <div id="card">
     <button class="muteBtn" id="muteCard" type="button">🔊 Musik</button>
     <h1>STICKMAN <span>KABEL</span></h1>
-    <p>Terbang pakai kabel, tebas monster, kumpulin gold, naik level, dan kalahkan BOS-nya!</p><p id="goldCard">🪙 Gold: 0</p>
+    <p>Terbang pakai kabel, tebas monster, kumpulin gold &amp; diamond, naik level, dan kalahkan BOS-nya!</p><p id="goldCard">🪙 Gold: 0</p>
     <div class="how">
       🕹️ <b>Joystick kanan:</b> tahan-geser buat bidik, <b>lepas</b> buat nembak kabel &amp; terbang (bisa juga tahan-geser di layar)<br>
       🔗 Sampai <b>3 kabel aktif sekaligus</b>, semua narik bareng!<br>
@@ -80,11 +87,13 @@
       👑 Tiap 15 kill muncul <b>BOS</b> besar — hadiah gold/XP-nya gede!<br>
       🗼 Mode <b>Menara</b>: selesaikan target tiap lantai, bos tiap lantai 5<br>
       👕🛒 Gold buat beli <b>skin, helm, jubah, armor, variasi kabel, dan upgrade</b> di bawah. Gold &amp; belanjaan tersimpan di HP<br>
-      🎵 Ada soundtrack &amp; efek suara — tombol 🔊 buat mute<br>✨ <b>v1.4:</b> kabel diperbaiki — tarikan lebih kuat &amp; pasti narik, bidikan lebih gampang nempel, lepas joystick langsung nembak
+      🎵 Ada soundtrack &amp; efek suara — tombol 🔊 buat mute<br>💎 <b>Diamond</b> dari bos, lantai Menara, combo x10, dan drop langka — buat beli item premium di toko!<br>🌪️ <b>Ultimate Badai Kabel:</b> meter terisi dari kill/combo/kena serangan, tombol besar kiri bawah pas menyala!<br>👹 Monster baru: <b>Tank, Swarm, Healer, Exploder, Shielded, Kelelawar</b>!<br>✨ <b>v1.5:</b> bar HUD lebih ramping + layar Status
     </div>
     <div class="selLabel">SKIN STICKMAN (klik buat pakai / beli)</div>
     <canvas id="skinPreview" width="220" height="110" style="margin:4px auto;background:#0b1428;border-radius:14px"></canvas>
     <div id="skinRow"></div>
+    <button id="statusToggle" type="button">📊 STATUS KARAKTER</button>
+    <div id="statusBox" class="hidden"></div>
     <button id="shopToggle" type="button">🛒 TOKO: UPGRADE &amp; VARIASI KABEL</button>
     <div id="shopBox" class="hidden"></div>
     <div class="selLabel">MODE GAME</div>
@@ -141,7 +150,7 @@ var buildings=[
 var anchors=[{x:120,y:90},{x:480,y:70},{x:850,y:90},{x:280,y:170},{x:690,y:160}];
 
 var player,orbs,particles,slashes,aim,state,score,combo,bestCombo,timeLeft,wave,spawnTimer,shake,lastTs;
-var projectiles=[],floaters=[],pickups=[],banner=null,redFlash=0,kills=0,runGold=0,killsSinceBoss=0,bossRef=null;
+var projectiles=[],floaters=[],pickups=[],banner=null,redFlash=0,kills=0,runGold=0,runDiamonds=0,ultMeter=0,ultFxT=0,killsSinceBoss=0,bossRef=null;
 // Visual v1.3: lapisan parallax + bintang + jejak syal (dihitung sekali, ringan di HP)
 var STARS=[],FAR_CITY=[],MID_CITY=[],scarfTrail=[],levelRingT=0,camX=0,vigGrad=null;
 (function(){var seed=7;function rnd(){seed=(seed*16807)%2147483647;return seed/2147483647;}
@@ -179,7 +188,7 @@ var MODES={
 var gameMode='timer',elapsed=0,lives=3,endWin=false;
 // ===== Save: gold, skin, kabel, upgrade, rekor menara =====
 var SAVE_KEY='stickmanKabelSaveV3';
-var save={gold:0,skin:'klasik',skins:['klasik'],cable:'standar',cables:['standar'],
+var save={gold:0,diamonds:0,boost:{hp:0,energy:0,sword:0},stats:{kills:0,bossKills:0,bestCombo:0,bestScore:0,games:0,playTime:0},skin:'klasik',skins:['klasik'],cable:'standar',cables:['standar'],
   up:{hp:0,energy:0,sword:0,cheap:0,magnet:0},bestTower:0,
   equip:{helm:'none',cape:'none',armor:'none'},equipOwned:{helm:['none'],cape:['none'],armor:['none']},
   fragments:{helm:0,cape:0,armor:0,skin:0,cable:0}};
@@ -189,7 +198,10 @@ try{var rawSave=localStorage.getItem(SAVE_KEY);
     for(var uk in save.up)if(!parsed.up||parsed.up[uk]===undefined)save.up[uk]=0;
     if(!save.equip)save.equip={helm:'none',cape:'none',armor:'none'};
     if(!save.equipOwned)save.equipOwned={helm:['none'],cape:['none'],armor:['none']};
-    if(!save.fragments)save.fragments={helm:0,cape:0,armor:0,skin:0,cable:0};}}catch(e){}
+    if(!save.fragments)save.fragments={helm:0,cape:0,armor:0,skin:0,cable:0};
+    if(save.diamonds===undefined)save.diamonds=0;
+    if(!save.boost)save.boost={hp:0,energy:0,sword:0};
+    if(!save.stats)save.stats={kills:0,bossKills:0,bestCombo:0,bestScore:0,games:0,playTime:0};}}catch(e){}
 function persist(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(save));}catch(e){}}
 var SKINS={
   klasik:{label:'Klasik',price:0,body:'#f8fafc',scarf:'#fb7185',eye:'#2dd4bf',sword:'#fbbf24',acc:'none'},
@@ -197,7 +209,8 @@ var SKINS={
   es:{label:'Es',price:200,body:'#bae6fd',scarf:'#38bdf8',eye:'#0369a1',sword:'#7dd3fc',acc:'ice'},
   api:{label:'Api',price:350,body:'#fed7aa',scarf:'#f97316',eye:'#dc2626',sword:'#fb923c',acc:'flame'},
   neon:{label:'Neon Cyber',price:500,body:'#22d3ee',scarf:'#e879f9',eye:'#f0abfc',sword:'#a5f3fc',acc:'visor'},
-  emas:{label:'Emas',price:800,body:'#fde047',scarf:'#f59e0b',eye:'#92400e',sword:'#fef08a',acc:'crown'}
+  emas:{label:'Emas',price:800,body:'#fde047',scarf:'#f59e0b',eye:'#92400e',sword:'#fef08a',acc:'crown'},
+  legendaris:{label:'Legendaris',price:0,dprice:30,body:'#a5f3fc',scarf:'#e879f9',eye:'#fbbf24',sword:'#67e8f9',acc:'crown'}
 };
 var CABLES={
   standar:{label:'Kabel Standar',price:0,pull:1,range:460,cost:1,color:'#e2e8f0',desc:'seimbang'},
@@ -205,7 +218,8 @@ var CABLES={
   cepat:{label:'Kabel Cepat',price:180,pull:1.38,range:460,cost:1.3,color:'#22d3ee',desc:'tarikan ngebut, energi boros'},
   panjang:{label:'Kabel Panjang',price:260,pull:.95,range:640,cost:1.1,color:'#c084fc',desc:'jangkauan jauh banget'},
   listrik:{label:'Kabel Listrik',price:420,pull:1.05,range:500,cost:1.15,color:'#facc15',desc:'monster dekat kabel kesetrum'},
-  api:{label:'Kabel Api',price:650,pull:1.1,range:500,cost:1.2,color:'#fb923c',desc:'monster dekat kabel terbakar'}
+  api:{label:'Kabel Api',price:650,pull:1.1,range:500,cost:1.2,color:'#fb923c',desc:'monster dekat kabel terbakar'},
+  plasma:{label:'Kabel Plasma 💎',price:0,dprice:40,pull:1.28,range:580,cost:.8,color:'#67e8f9',desc:'PREMIUM: ngebut, jauh, hemat + setrum'}
 };
 var UPGRADES={
   hp:{label:'❤️ +HP Maks',base:80,desc:'+20 HP maks / level'},
@@ -220,17 +234,25 @@ var EQUIP={
     none:{label:'Tanpa Helm',price:0,hp:0,color:null,desc:'—'},
     kulit:{label:'Helm Kulit',price:100,hp:15,color:'#b45309',desc:'+15 HP'},
     besi:{label:'Helm Besi',price:300,hp:35,color:'#94a3b8',desc:'+35 HP'},
-    emas:{label:'Helm Emas',price:700,hp:70,color:'#f59e0b',desc:'+70 HP'}}},
+    emas:{label:'Helm Emas',price:700,hp:70,color:'#f59e0b',desc:'+70 HP'},
+    mythic:{label:'Helm Mythic 💎',price:0,dprice:25,hp:120,color:'#67e8f9',desc:'PREMIUM +120 HP'}}},
   cape:{label:'🦸 Jubah',items:{
     none:{label:'Tanpa Jubah',price:0,regen:1,pull:1,color:null,desc:'—'},
     kain:{label:'Jubah Kain',price:100,regen:1.15,pull:1.05,color:'#0ea5e9',desc:'regen +15%, tarikan +5%'},
     angin:{label:'Jubah Angin',price:300,regen:1.35,pull:1.10,color:'#2dd4bf',desc:'regen +35%, tarikan +10%'},
-    bayangan:{label:'Jubah Bayangan',price:700,regen:1.6,pull:1.18,color:'#7c3aed',desc:'regen +60%, tarikan +18%'}}},
+    bayangan:{label:'Jubah Bayangan',price:700,regen:1.6,pull:1.18,color:'#7c3aed',desc:'regen +60%, tarikan +18%'},
+    mythic:{label:'Jubah Mythic 💎',price:0,dprice:25,regen:2.1,pull:1.32,color:'#e879f9',desc:'PREMIUM regen +110%, tarikan +32%'}}},
   armor:{label:'🛡️ Armor',items:{
     none:{label:'Tanpa Armor',price:0,hp:0,def:0,color:null,desc:'—'},
     kulit:{label:'Armor Kulit',price:150,hp:10,def:.10,color:'#b45309',desc:'+10 HP, damage -10%'},
     besi:{label:'Armor Besi',price:400,hp:25,def:.20,color:'#94a3b8',desc:'+25 HP, damage -20%'},
-    emas:{label:'Armor Emas',price:900,hp:50,def:.35,color:'#f59e0b',desc:'+50 HP, damage -35%'}}}
+    emas:{label:'Armor Emas',price:900,hp:50,def:.35,color:'#f59e0b',desc:'+50 HP, damage -35%'},
+    mythic:{label:'Armor Mythic 💎',price:0,dprice:30,hp:90,def:.5,color:'#67e8f9',desc:'PREMIUM +90 HP, damage -50%'}}}
+};
+var BOOSTS={
+  hp:{label:'💎 Berkah HP',desc:'+30 HP maks permanen',prices:[10,18,30]},
+  energy:{label:'💎 Berkah Energi',desc:'+20 energi maks permanen',prices:[10,18,30]},
+  sword:{label:'💎 Pedang Berlian',desc:'damage tebasan +1 permanen',prices:[15,25,40]}
 };
 function equipDef(slot){return EQUIP[slot].items[save.equip[slot]]||EQUIP[slot].items.none;}
 var FRAGMENTS={
@@ -257,9 +279,9 @@ function dropFragments(o){
 }
 function nextLocked(kind){
   var i,key;
-  if(kind==='skin'){for(key in SKINS)if(save.skins.indexOf(key)<0)return{key:key,label:SKINS[key].label};}
-  else if(kind==='cable'){for(key in CABLES)if(save.cables.indexOf(key)<0)return{key:key,label:CABLES[key].label};}
-  else{for(key in EQUIP[kind].items)if(key!=='none'&&save.equipOwned[kind].indexOf(key)<0)
+  if(kind==='skin'){for(key in SKINS)if(!SKINS[key].dprice&&save.skins.indexOf(key)<0)return{key:key,label:SKINS[key].label};}
+  else if(kind==='cable'){for(key in CABLES)if(!CABLES[key].dprice&&save.cables.indexOf(key)<0)return{key:key,label:CABLES[key].label};}
+  else{for(key in EQUIP[kind].items)if(key!=='none'&&!EQUIP[kind].items[key].dprice&&save.equipOwned[kind].indexOf(key)<0)
     return{key:key,label:EQUIP[kind].items[key].label};}
   return null;
 }
@@ -278,15 +300,16 @@ function upPrice(key){return Math.round(UPGRADES[key].base*Math.pow(1.7,save.up[
 function cableDef(){return CABLES[save.cable]||CABLES.standar;}
 function skinDef(){return SKINS[save.skin]||SKINS.klasik;}
 
-function maxHpCalc(lv){return 100+save.up.hp*20+(lv-1)*10+equipDef('helm').hp+equipDef('armor').hp;}
-function maxEnergyCalc(lv){return 100+save.up.energy*15+(lv-1)*5;}
+function maxHpCalc(lv){return 100+save.up.hp*20+(lv-1)*10+equipDef('helm').hp+equipDef('armor').hp+(save.boost?save.boost.hp*30:0);}
+function slashDamage(){return 1+save.up.sword*.5+(save.boost?save.boost.sword:0);}
+function maxEnergyCalc(lv){return 100+save.up.energy*15+(lv-1)*5+(save.boost?save.boost.energy*20:0);}
 function reset(){
   player={x:480,y:430,vx:0,vy:0,r:14,grounded:true,cables:[],face:1,swing:0,
     level:1,xp:0,xpNext:60,invuln:0,energy:0,hp:0};
   player.hp=maxHpCalc(1);player.energy=maxEnergyCalc(1);
   orbs=[];particles=[];slashes=[];projectiles=[];floaters=[];pickups=[];banner=null;redFlash=0;
   aim=null;pointers={};joyId=null;dragId=null;joyVec=null;dragAim=null;joyKnob=null;
-  score=0;combo=0;bestCombo=0;totalTime=DIFF.time;kills=0;runGold=0;killsSinceBoss=0;bossRef=null;
+  score=0;combo=0;bestCombo=0;totalTime=DIFF.time;kills=0;runGold=0;runDiamonds=0;ultMeter=0;ultFxT=0;killsSinceBoss=0;bossRef=null;
   timeLeft=(gameMode==='timer'||gameMode==='combo')?totalTime:0;
   elapsed=0;lives=3;endWin=false;wave=1;spawnTimer=0;shake=0;
   floorNum=1;floorKills=0;floorTarget=floorTargetCalc(1);
@@ -302,19 +325,41 @@ function monsterHpCalc(){
   if(difficulty==='mudah')base=Math.min(base,2);
   return Math.max(1,base);
 }
+function pickMonsterType(){
+  var lvl=(wave||1)+(gameMode==='menara'?floorNum:0);
+  var pool=[['normal',34],['dasher',DIFF.atk.dasher*38],['bat',10],['swarm',9]];
+  if(DIFF.atk.proj>0)pool.push(['shooter',DIFF.atk.shooter*34]);
+  if(lvl>=2)pool.push(['tank',8+Math.min(8,lvl)]);
+  if(lvl>=3)pool.push(['exploder',9],['shielded',8]);
+  if(lvl>=4&&orbs.length>=2)pool.push(['healer',6]);
+  var tot=0,i;for(i=0;i<pool.length;i++)tot+=pool[i][1];
+  var roll=Math.random()*tot;
+  for(i=0;i<pool.length;i++){roll-=pool[i][1];if(roll<=0)return pool[i][0];}
+  return 'normal';
+}
 function spawnOrb(type,x,y){
   var margin=70;
-  if(!type){
-    var roll=Math.random();
-    type=roll<DIFF.atk.shooter?'shooter':(roll<DIFF.atk.shooter+DIFF.atk.dasher?'dasher':'normal');
-  }
-  var hp=monsterHpCalc()+(type==='dasher'?0:type==='shooter'?0:0);
+  if(!type)type=pickMonsterType();
+  var hp=monsterHpCalc();
   var sp=DIFF.dummySpeed*(gameMode==='endless'?1+((wave||1)-1)*.15:1)*(gameMode==='menara'?1+(floorNum-1)*.08:1);
+  var r=17,vMul=1,elite=false;
+  if(type==='tank'){r=27;hp=hp*3+2;vMul=.42;}
+  else if(type==='swarm'){r=11;hp=1;vMul=1.9;}
+  else if(type==='bat'){r=13;hp=Math.max(1,hp-0);vMul=1.45;}
+  else if(type==='healer'){r=16;hp=hp+1;vMul=.8;}
+  else if(type==='exploder'){r=15;hp=Math.max(1,hp);vMul=1.05;}
+  else if(type==='shielded'){r=19;hp=hp+2;vMul=.75;}
+  if(!type||type==='normal'||type==='dasher'||type==='shooter'){}
+  if(Math.random()<.06&&(wave>=2||floorNum>=3)){elite=true;hp=Math.ceil(hp*1.8);r=Math.round(r*1.18);}
   orbs.push({x:x!==undefined?x:margin+Math.random()*(W-margin*2),
-    y:y!==undefined?y:70+Math.random()*300,r:17,type:type,boss:false,
-    vx:(Math.random()-.5)*40*sp,vy:(Math.random()-.5)*30*sp,t:Math.random()*6.28,
+    y:y!==undefined?y:70+Math.random()*300,r:r,type:type,boss:false,elite:elite,
+    vx:(Math.random()-.5)*90*sp*vMul,vy:(Math.random()-.5)*60*sp*vMul,t:Math.random()*6.28,
     hp:hp,maxHp:hp,state:'idle',stateT:0,atkCd:1.2+Math.random()*DIFF.atk.cd,
-    dashVx:0,dashVy:0,hitCd:0,burnT:0,flash:0});
+    dashVx:0,dashVy:0,hitCd:0,burnT:0,flash:0,healCd:2.4,fuse:-1,baseY:0});
+  var o=orbs[orbs.length-1];o.baseY=o.y;
+  if(type==='swarm'&&x===undefined&&Math.random()<.55){ // swarm datang berkelompok
+    for(var si=0;si<2;si++)spawnOrb('swarm',Math.max(50,Math.min(W-50,o.x+(Math.random()-.5)*90)),Math.max(60,Math.min(400,o.y+(Math.random()-.5)*70)));
+  }
 }
 function spawnBoss(){
   if(bossRef)return;
@@ -337,7 +382,13 @@ function updateHUD(){
   document.getElementById('livesPill').classList.toggle('hidden',gameMode!=='endless');
   document.getElementById('lives').textContent='❤️'.repeat(Math.max(0,lives))+'🖤'.repeat(Math.max(0,3-lives));
   document.getElementById('goldHud').textContent=save.gold;
-  document.getElementById('goldCard').textContent='🪙 Gold: '+save.gold+(save.bestTower?' • 🗼 Rekor Menara: Lantai '+save.bestTower:'');
+  document.getElementById('diaHud').textContent=save.diamonds;
+  var ultPct=Math.floor(Math.min(100,ultMeter));
+  document.getElementById('ultFill').style.width=ultPct+'%';
+  document.getElementById('ultLabel').textContent=ultPct>=100?'🌪️ ULTIMATE SIAP!':'🌪️ ULTIMATE '+ultPct+'%';
+  document.getElementById('ultPct').textContent=ultPct>=100?'SIAP!':ultPct+'%';
+  document.getElementById('ultBtn').classList.toggle('ready',ultPct>=100);
+  document.getElementById('goldCard').textContent='🪙 Gold: '+save.gold+' • 💎 Diamond: '+save.diamonds+(save.bestTower?' • 🗼 Rekor Menara: Lantai '+save.bestTower:'');
   document.getElementById('floorPill').classList.toggle('hidden',gameMode!=='menara');
   document.getElementById('floorHud').textContent=floorNum+' ('+Math.min(floorKills,floorTarget)+'/'+floorTarget+')';
   var hpNow=player&&player.hp!==undefined?player.hp:100,lvNow=player&&player.level?player.level:1;
@@ -529,6 +580,26 @@ for(var mbi=0;mbi<muteBtns.length;mbi++)(function(b){
   b.addEventListener('click',function(){initAudio();setMuted(!muted);});
 })(muteBtns[mbi]);
 
+// ===== Ultimate: Badai Kabel =====
+function activateUltimate(){
+  if(state!=='playing'||ultMeter<100)return;
+  ultMeter=0;ultFxT=1.1;shake=13;player.invuln=Math.max(player.invuln,1.6);
+  showBanner('🌪️ BADAI KABEL!','Semua monster kena tebasan badai!');
+  sfxBoss();sfxLevel();
+  for(var i=0;i<26;i++)slashes.push({x1:Math.random()*W,y1:Math.random()*H,x2:Math.random()*W,y2:Math.random()*H,t:.45,c:i%2?'#e879f9':'#67e8f9'});
+  burst(player.x,player.y,'#e879f9',44);burst(player.x,player.y,'#67e8f9',36);burst(player.x,player.y,'#fbbf24',24);
+  var floorBefore=floorNum;
+  for(var j=orbs.length-1;j>=0;j--){
+    var o=orbs[j];if(!o)continue;
+    o.hitCd=0;
+    damageMonster(o,j,o.boss?8:9+slashDamage(),true);
+    if(state!=='playing'||floorNum!==floorBefore)break;
+  }
+  ultMeter=0; // kill dari ultimate tidak langsung ngisi meter lagi
+  updateHUD();
+}
+document.getElementById('ultBtn').addEventListener('click',function(){initAudio();activateUltimate();});
+window.addEventListener('keydown',function(e){if(e.key===' '||e.key==='u'||e.key==='U'){e.preventDefault();activateUltimate();}});
 // ===== Combat: HP, XP/level, gold =====
 function addFloater(x,y,txt,c){floaters.push({x:x,y:y,txt:txt,c:c||'#fbbf24',t:1});}
 function gainGold(base,x,y){
@@ -536,6 +607,12 @@ function gainGold(base,x,y){
   save.gold+=amt;runGold+=amt;persist();
   addFloater(x,y,'+'+amt+' 🪙','#fbbf24');sfxGold();
 }
+function gainDiamond(amt,x,y){
+  save.diamonds+=amt;runDiamonds+=amt;persist();
+  if(x!==undefined)addFloater(x,y,'+'+amt+' 💎','#67e8f9');
+  sfxGold();updateHUD();
+}
+function chargeUlt(amt){if(state==='playing')ultMeter=Math.min(100,ultMeter+amt);}
 function gainXP(amt){
   player.xp+=amt;
   while(player.xp>=player.xpNext){
@@ -550,7 +627,7 @@ function hurtPlayer(dmg,srcX){
   if(state!=='playing'||player.invuln>0)return;
   if(gameMode==='latihan'){addFloater(player.x,player.y-34,'LATIHAN: aman 😌','#8be9dd');player.invuln=.6;return;}
   dmg=Math.max(1,Math.round(dmg*(1-equipDef('armor').def)));
-  player.hp-=dmg;player.invuln=1;redFlash=.45;shake=9;combo=0;
+  player.hp-=dmg;chargeUlt(9);player.invuln=1;redFlash=.45;shake=9;combo=0;
   var dir=player.x<srcX?-1:1;
   player.vx=dir*340;player.vy=-260;player.grounded=false;
   addFloater(player.x,player.y-36,'-'+dmg+' HP','#fb7185');
@@ -559,24 +636,32 @@ function hurtPlayer(dmg,srcX){
   if(player.hp<=0){player.hp=0;updateHUD();gameOver(false);}
 }
 function damageMonster(o,idx,dmg,quiet){
+  if(o.type==='shielded'&&!quiet&&Math.hypot(player.vx,player.vy)<540){
+    o.flash=.18;o.hitCd=.35;burst(o.x,o.y,'#67e8f9',8);
+    addFloater(o.x,o.y-o.r-18,'🛡️ TERTAHAN! Tebas lebih cepat!','#67e8f9');sfxHurt();return false;
+  }
   o.hp-=dmg;o.flash=.18;o.hitCd=.35;
   burst(o.x,o.y,'#fbbf24',8);
   if(o.hp>0){if(!quiet)addFloater(o.x,o.y-o.r-16,'HP '+Math.ceil(o.hp)+'/'+o.maxHp,'#fda4af');return false;}
   // mati!
   orbs.splice(idx,1);
-  kills++;killsSinceBoss++;
-  combo++;bestCombo=Math.max(bestCombo,combo);
+  kills++;killsSinceBoss++;save.stats.kills++;if(o.boss)save.stats.bossKills++;chargeUlt(o.boss?35:7);
+  combo++;bestCombo=Math.max(bestCombo,combo);save.stats.bestCombo=Math.max(save.stats.bestCombo,combo);
+  if(combo>0&&combo%10===0){gainDiamond(2,o.x,o.y-34);showBanner('🔥 COMBO x'+combo+'!','+2 💎 Diamond!');}
+  chargeUlt(Math.min(6,combo*.5));
   var pts=Math.round(((o.boss?1000:100)+(combo-1)*50)*DIFF.scoreMul);
   score+=pts;
   player.energy=Math.min(maxEnergyCalc(player.level),player.energy+(o.boss?60:26));
   player.hp=Math.min(maxHpCalc(player.level),player.hp+(o.boss?25:2));
-  gainGold(o.boss?150:(o.type==='normal'?8:12)+Math.min(combo,10),o.x,o.y-10);
-  gainXP(o.boss?120:12+Math.min(combo,8));dropFragments(o);
+  gainGold(o.boss?150:Math.round(((o.type==='tank'?26:o.type==='healer'||o.type==='shielded'?18:o.type==='exploder'?14:o.type==='normal'?8:12)+Math.min(combo,10))*(o.elite?2:1)),o.x,o.y-10);
+  gainXP(o.boss?120:(o.type==='tank'?30:12)+Math.min(combo,8));dropFragments(o);
+  if(o.boss)gainDiamond(5,o.x,o.y-44);
+  else if(o.elite||Math.random()<(o.type==='tank'||o.type==='shielded'||o.type==='healer'?.12:.03))gainDiamond(1,o.x,o.y-40);
   shake=Math.min(9,2+combo+(o.boss?5:0));
   slashes.push({x1:o.x-40,y1:o.y+24,x2:o.x+40,y2:o.y-24,t:.2,c:'#fbbf24'});
   burst(o.x,o.y,'#fb7185',o.boss?44:16);burst(o.x,o.y,'#fbbf24',o.boss?26:8);
   sfxSlash(combo);
-  if(o.boss){bossRef=null;showBanner('👑 BOS KALAH!','+150 gold, HP pulih sebagian!');}
+  if(o.boss){bossRef=null;showBanner('👑 BOS KALAH!','+150 gold, +5 💎, HP pulih sebagian!');}
   if(gameMode==='menara'){
     if(!(floorNum%5===0&&!o.boss))floorKills++;
     if(floorKills>=floorTarget){nextFloor();return true;}
@@ -589,6 +674,7 @@ function damageMonster(o,idx,dmg,quiet){
   return true;
 }
 function nextFloor(){
+  gainDiamond(floorNum%5===0?5:1,player.x,player.y-74);
   var reward=30+floorNum*10;
   gainGold(reward,player.x,player.y-50);
   gainXP(25+floorNum*5);
@@ -744,6 +830,7 @@ function update(dt){
   if(player.invuln>0)player.invuln-=dt;
   if(redFlash>0)redFlash-=dt;
   if(banner){banner.t-=dt;if(banner.t<=0)banner=null;}
+  if(ultFxT>0)ultFxT-=dt;
   spawnTimer-=dt;
   var want=bossRef?2:Math.max(2,3+wave+DIFF.orbBonus);
   if(gameMode==='menara'&&floorNum%5===0)want=2;
@@ -752,8 +839,8 @@ function update(dt){
   // aura kabel listrik/api: monster dekat garis kabel kena damage
   for(var ai=player.cables.length-1;ai>=0;ai--){
     var ac=player.cables[ai];
-    if(ac.type!=='listrik'&&ac.type!=='api')continue;
-    var dps=ac.type==='api'?1.8:1.2;
+    if(ac.type!=='listrik'&&ac.type!=='api'&&ac.type!=='plasma')continue;
+    var dps=ac.type==='api'?1.8:ac.type==='plasma'?2.2:1.2;
     for(var aj=orbs.length-1;aj>=0;aj--){
       var ao=orbs[aj];
       if(segDist(ao.x,ao.y,player.x,player.y-8,ac.x,ac.y)<ao.r+16){
@@ -797,7 +884,43 @@ function update(dt){
       o.stateT-=dt;o.x+=o.vx*dt*.4;o.y+=o.vy*dt*.4;
       if(o.stateT<=0)o.state='idle';
     }else{ // idle: melayang + siap menyerang
-      o.x+=o.vx*dt;o.y+=o.vy*dt+Math.sin(o.t*2.4*DIFF.dummySpeed)*14*DIFF.dummySpeed*dt;
+      if(o.type==='bat'){ // kelelawar zigzag
+        o.x+=o.vx*dt*1.7;o.baseY+=o.vy*dt*.5;
+        if(o.baseY<70||o.baseY>380)o.vy*=-1;
+        o.y=o.baseY+Math.sin(o.t*7)*42;
+      }else if(o.type==='swarm'){ // kecil ngebut erratic, ngedeketin pemain dikit
+        o.vx+=((Math.random()-.5)*900+toPx/distP*130)*dt;
+        o.vy+=((Math.random()-.5)*900+toPy/distP*130)*dt;
+        var sv=Math.hypot(o.vx,o.vy),sMax=250*DIFF.dummySpeed;
+        if(sv>sMax){o.vx*=sMax/sv;o.vy*=sMax/sv;}
+        o.x+=o.vx*dt;o.y+=o.vy*dt;
+      }else if(o.type==='healer'){ // jaga jarak + heal teman
+        if(distP<240){o.x-=toPx/distP*95*dt;o.y-=toPy/distP*70*dt;}
+        o.x+=o.vx*dt;o.y+=o.vy*dt+Math.sin(o.t*2.4)*12*dt;
+        o.healCd-=dt;
+        if(o.healCd<=0){o.healCd=2.6;var healed=false;
+          for(var hi=0;hi<orbs.length;hi++){var ho=orbs[hi];
+            if(ho!==o&&ho.hp<ho.maxHp&&Math.hypot(ho.x-o.x,ho.y-o.y)<230){
+              ho.hp=Math.min(ho.maxHp,ho.hp+1);healed=true;
+              addFloater(ho.x,ho.y-ho.r-22,'💚 +1','#4ade80');burst(ho.x,ho.y,'#4ade80',6);}}
+          if(healed)burst(o.x,o.y,'#4ade80',10);
+        }
+      }else if(o.type==='exploder'){ // deketin pemain, sumbu meledak
+        o.x+=(o.vx+toPx/distP*55)*dt;o.y+=(o.vy+toPy/distP*55)*dt;
+        if(o.fuse>=0){
+          o.fuse-=dt;
+          if(o.fuse<=0){
+            orbs.splice(j,1);burst(o.x,o.y,'#fb923c',42);burst(o.x,o.y,'#facc15',24);shake=11;sfxHurt();
+            addFloater(o.x,o.y-30,'💥 BOOM!','#fb923c');
+            if(Math.hypot(o.x-player.x,o.y-player.y)<118)hurtPlayer(Math.round(DIFF.atk.dmg*1.5),o.x);
+            continue;
+          }
+        }else if(distP<135){o.fuse=.85;sfxMonsterAtk();}
+      }else if(o.type==='tank'){ // besar lambat, maju pelan ke pemain
+        o.x+=(o.vx*.5+toPx/distP*26)*dt;o.y+=(o.vy*.5+toPy/distP*18)*dt;
+      }else{
+        o.x+=o.vx*dt;o.y+=o.vy*dt+Math.sin(o.t*2.4*DIFF.dummySpeed)*14*DIFF.dummySpeed*dt;
+      }
       if(o.x<40||o.x>W-40)o.vx*=-1;
       if(o.y<50||o.y>420)o.vy*=-1;
       o.atkCd-=dt;
@@ -817,14 +940,14 @@ function update(dt){
     var speed=Math.hypot(player.vx,player.vy);
     if(dist<o.r+player.r+8){
       if(speed>DIFF.slashSpeed&&o.hitCd<=0){ // tebas sambil terbang cepat
-        var killed=damageMonster(o,j,1+save.up.sword*.5);
+        var killed=damageMonster(o,j,slashDamage());
         if(state!=='playing'||floorNum!==floorBefore)return;
         if(!killed){ // monster masih hidup: terpental, pemain lanjut terbang
           o.vx=(o.x-player.x)*4;o.vy=(o.y-player.y)*4-60;o.state='recover';o.stateT=.5;
           spawnTimer=Math.min(spawnTimer,.35);
         }
       }else if(speed<=DIFF.slashSpeed){
-        hurtPlayer(Math.round(DIFF.atk.dmg*(o.boss?1.8:o.state==='dash'?1.3:.8)),o.x);
+        hurtPlayer(Math.round(DIFF.atk.dmg*(o.boss?1.8:o.type==='tank'?1.5:o.state==='dash'?1.3:o.type==='swarm'||o.type==='bat'?.55:.8)),o.x);
         if(state!=='playing')return;
         o.vx=(o.x-player.x)*3;o.vy=-90;if(o.state==='dash'){o.state='recover';o.stateT=.7;}
       }
@@ -1141,16 +1264,17 @@ function draw(){
   for(var o=0;o<orbs.length;o++){
     var ob=orbs[o];
     var tele=ob.state==='telegraph';
-    var bodyC=ob.boss?'#7c2d12':ob.type==='shooter'?'#a855f7':ob.type==='dasher'?'#f97316':'#fb7185';
+    var bodyC=ob.boss?'#7c2d12':ob.type==='shooter'?'#a855f7':ob.type==='dasher'?'#f97316':ob.type==='tank'?'#991b1b':ob.type==='swarm'?'#f472b6':ob.type==='bat'?'#312e81':ob.type==='healer'?'#16a34a':ob.type==='exploder'?'#ea580c':ob.type==='shielded'?'#0369a1':'#fb7185';
+    if(ob.type==='exploder'&&ob.fuse>=0&&Math.floor(performance.now()/80)%2===0)bodyC='#facc15';
     if(ob.flash>0)bodyC='#ffffff';
     else if(tele&&Math.floor(performance.now()/90)%2===0)bodyC='#facc15';
     // sayap kecil
     var flap=Math.sin(ob.t*14)*6;
     ctx.fillStyle='rgba(148,163,184,.85)';
     ctx.beginPath();ctx.moveTo(ob.x-ob.r*.7,ob.y-4);
-    ctx.lineTo(ob.x-ob.r*1.7,ob.y-14-flap);ctx.lineTo(ob.x-ob.r*.6,ob.y+6);ctx.closePath();ctx.fill();
+    ctx.lineTo(ob.x-ob.r*(ob.type==='bat'?2.5:1.7),ob.y-14-flap*(ob.type==='bat'?1.8:1));ctx.lineTo(ob.x-ob.r*.6,ob.y+6);ctx.closePath();ctx.fill();
     ctx.beginPath();ctx.moveTo(ob.x+ob.r*.7,ob.y-4);
-    ctx.lineTo(ob.x+ob.r*1.7,ob.y-14-flap);ctx.lineTo(ob.x+ob.r*.6,ob.y+6);ctx.closePath();ctx.fill();
+    ctx.lineTo(ob.x+ob.r*(ob.type==='bat'?2.5:1.7),ob.y-14-flap*(ob.type==='bat'?1.8:1));ctx.lineTo(ob.x+ob.r*.6,ob.y+6);ctx.closePath();ctx.fill();
     // bayangan kontak monster
     ctx.fillStyle='rgba(2,6,18,.3)';
     ctx.beginPath();ctx.ellipse(ob.x,Math.min(476,ob.y+ob.r+46),ob.r*.85,6,0,0,6.29);ctx.fill();
@@ -1175,6 +1299,27 @@ function draw(){
         ctx.lineTo(ob.x-ob.r*.28+spi*ob.r*.45,ob.y-ob.r*1.28);
         ctx.lineTo(ob.x-ob.r*.05+spi*ob.r*.45,ob.y-ob.r*.78);ctx.closePath();ctx.fill();}
     }
+    if(ob.type==='tank'&&!ob.boss){ // pelat armor tank
+      ctx.fillStyle='#475569';ctx.strokeStyle='#cbd5e1';ctx.lineWidth=2;
+      for(var tpi=-1;tpi<=1;tpi++){ctx.beginPath();
+        ctx.arc(ob.x+tpi*ob.r*.52,ob.y-ob.r*.55,ob.r*.3,Math.PI,0);ctx.fill();ctx.stroke();}
+    }else if(ob.type==='healer'&&!ob.boss){ // tanda plus healer
+      ctx.fillStyle='#bbf7d0';ctx.shadowColor='#4ade80';ctx.shadowBlur=10;
+      ctx.fillRect(ob.x-3,ob.y-ob.r*1.55,6,18);ctx.fillRect(ob.x-9,ob.y-ob.r*1.55+6,18,6);ctx.shadowBlur=0;
+    }else if(ob.type==='exploder'&&!ob.boss){ // sumbu bom
+      ctx.strokeStyle='#fbbf24';ctx.lineWidth=3;ctx.beginPath();
+      ctx.moveTo(ob.x,ob.y-ob.r);ctx.quadraticCurveTo(ob.x+10,ob.y-ob.r-14,ob.x+16,ob.y-ob.r-8);ctx.stroke();
+      ctx.fillStyle='#facc15';ctx.shadowColor='#f97316';ctx.shadowBlur=12;
+      ctx.beginPath();ctx.arc(ob.x+17,ob.y-ob.r-8,4+Math.random()*2,0,6.29);ctx.fill();ctx.shadowBlur=0;
+      if(ob.fuse>=0){ctx.strokeStyle='rgba(251,146,60,.8)';ctx.lineWidth=3;ctx.setLineDash([7,7]);
+        ctx.beginPath();ctx.arc(ob.x,ob.y,118,0,6.29);ctx.stroke();ctx.setLineDash([]);}
+    }else if(ob.type==='shielded'&&!ob.boss){ // cincin perisai
+      ctx.strokeStyle='rgba(103,232,249,.95)';ctx.lineWidth=4;ctx.shadowColor='#22d3ee';ctx.shadowBlur=12;
+      ctx.beginPath();ctx.arc(ob.x,ob.y,ob.r+9,performance.now()/300,performance.now()/300+4.4);ctx.stroke();
+      ctx.beginPath();ctx.arc(ob.x,ob.y,ob.r+9,performance.now()/300+3.4,performance.now()/300+5.6);ctx.stroke();ctx.shadowBlur=0;
+    }
+    if(ob.elite){ctx.fillStyle='#fbbf24';ctx.font='1000 15px system-ui';ctx.textAlign='center';
+      ctx.fillText('⭐ELITE',ob.x,ob.y-ob.r-24);}
     ctx.fillStyle=ob.boss?'#431407':'rgba(0,0,0,.35)';
     ctx.beginPath();ctx.arc(ob.x,ob.y+ob.r*.18,ob.r*.58,0,6.29);ctx.fill();
     // tanduk
@@ -1290,6 +1435,11 @@ function draw(){
       ctx.fillText(banner.sub,W/2,H/2+22);}
     ctx.globalAlpha=1;
   }
+  if(ultFxT>0){ctx.save();ctx.globalAlpha=Math.min(1,ultFxT);
+    for(var uri=0;uri<3;uri++){ctx.strokeStyle=uri%2?'#67e8f9':'#e879f9';ctx.lineWidth=5-uri;
+      ctx.shadowColor='#e879f9';ctx.shadowBlur=18;ctx.beginPath();
+      ctx.arc(player.x,player.y,(1.1-ultFxT)*620+uri*46,performance.now()/140+uri,performance.now()/140+uri+4.6);ctx.stroke();}
+    ctx.restore();}
   // teks melayang (+gold, -HP)
   for(var fi=0;fi<floaters.length;fi++){var fo=floaters[fi];
     ctx.globalAlpha=Math.min(1,fo.t*1.6);ctx.fillStyle=fo.c;
@@ -1328,9 +1478,12 @@ function gameOver(win){
   if(gameMode==='menara')
     note='🗼 Menara ('+DIFF.label+') • Sampai Lantai '+floorNum+' • Rekor: Lantai '+Math.max(save.bestTower,floorNum-1)+' • '+(floorNum>=10?'Gila, pendaki menara sejati! 🏆':floorNum>=5?'Mantap, sudah lawan bos! 💪':'Naik lagi, tiap lantai ada hadiah gold!');
   if(player&&player.hp<=0&&gameMode!=='latihan')note='💀 HP habis! '+note;
-  note+=' • ⭐ Level '+player.level+' • 👹 Kill '+kills+' • 🪙 Gold didapat +'+runGold+' (total '+save.gold+')';
+  note+=' • ⭐ Level '+player.level+' • 👹 Kill '+kills+' • 🪙 +'+runGold+' gold • 💎 +'+runDiamonds+' diamond (total 💎 '+save.diamonds+')';
+  save.stats.bestScore=Math.max(save.stats.bestScore,score);
+  save.stats.playTime+=Math.floor(elapsed);persist();
+  document.getElementById('ultBtn').classList.add('hidden');
   document.getElementById('finalNote').textContent=note;
-  renderSkins();renderShop();
+  renderSkins();renderShop();renderStatus();
   document.getElementById('startBtn').textContent='↻ MAIN LAGI';
   document.getElementById('overlay').classList.remove('hidden');
 }
@@ -1341,6 +1494,8 @@ function start(){
   document.getElementById('overlay').classList.add('hidden');
   document.getElementById('hud').classList.remove('hidden');
   document.getElementById('btns').classList.remove('hidden');
+  document.getElementById('ultBtn').classList.remove('hidden');
+  save.stats.games++;persist();
   updateHUD();
 }
 function setDifficulty(key){
@@ -1410,12 +1565,15 @@ function renderSkins(){
     var b=document.createElement('button');b.type='button';
     b.className='skinBtn'+(save.skin===k?' sel':'');
     b.innerHTML='<span class="dot" style="background:'+sk.body+'"></span>'+sk.label+
-      '<br>'+(save.skin===k?'✅ Dipakai':owned?'Klik buat pakai':'🪙 '+sk.price);
+      '<br>'+(save.skin===k?'✅ Dipakai':owned?'Klik buat pakai':sk.dprice?'💎 '+sk.dprice:'🪙 '+sk.price);
     b.addEventListener('click',function(){
       initAudio();
       if(save.skins.indexOf(k)<0){
-        if(save.gold<sk.price){alert('Gold belum cukup! Butuh '+sk.price+' gold, gold kamu '+save.gold+'. Bunuh monster lagi ya 👹');return;}
-        save.gold-=sk.price;save.skins.push(k);sfxBuy();
+        if(sk.dprice){if(save.diamonds<sk.dprice){alert('Diamond belum cukup! Butuh 💎 '+sk.dprice+', diamond kamu '+save.diamonds+'. Kalahkan bos / naik lantai Menara ya 👑');return;}
+          save.diamonds-=sk.dprice;}
+        else{if(save.gold<sk.price){alert('Gold belum cukup! Butuh '+sk.price+' gold, gold kamu '+save.gold+'. Bunuh monster lagi ya 👹');return;}
+          save.gold-=sk.price;}
+        save.skins.push(k);sfxBuy();
       }
       save.skin=k;persist();renderSkins();renderShop();updateHUD();
     });
@@ -1431,7 +1589,7 @@ function shopButton(html,sel,fn){
 function renderShop(){
   var box=document.getElementById('shopBox');box.innerHTML='';
   var title=document.createElement('h3');
-  title.textContent='🪙 Gold kamu: '+save.gold+' — belanjaan & fragment tersimpan otomatis';
+  title.textContent='🪙 Gold: '+save.gold+' • 💎 Diamond: '+save.diamonds+' — belanjaan tersimpan otomatis';
   box.appendChild(title);
   // Fragment inventory + combine
   var fh=document.createElement('h3');fh.textContent='💎 FRAGMENT (gabungkan jadi item gratis!)';box.appendChild(fh);
@@ -1468,12 +1626,15 @@ function renderShop(){
   for(var ck in CABLES)(function(k){
     var cd=CABLES[k],owned=save.cables.indexOf(k)>=0;
     cgrid.appendChild(shopButton('<span style="color:'+cd.color+'">━━</span> '+cd.label+
-      '<br>'+cd.desc+'<br>'+(save.cable===k?'✅ Dipakai':owned?'Klik buat pakai':'🪙 '+cd.price),
+      '<br>'+cd.desc+'<br>'+(save.cable===k?'✅ Dipakai':owned?'Klik buat pakai':cd.dprice?'💎 '+cd.dprice:'🪙 '+cd.price),
       save.cable===k,function(){
       initAudio();
       if(save.cables.indexOf(k)<0){
-        if(save.gold<cd.price){alert('Gold belum cukup! Butuh '+cd.price+', gold kamu '+save.gold);return;}
-        save.gold-=cd.price;save.cables.push(k);sfxBuy();
+        if(cd.dprice){if(save.diamonds<cd.dprice){alert('Diamond belum cukup! Butuh 💎 '+cd.dprice+', diamond kamu '+save.diamonds);return;}
+          save.diamonds-=cd.dprice;}
+        else{if(save.gold<cd.price){alert('Gold belum cukup! Butuh '+cd.price+', gold kamu '+save.gold);return;}
+          save.gold-=cd.price;}
+        save.cables.push(k);sfxBuy();
       }
       save.cable=k;persist();renderShop();renderSkins();updateHUD();
     }));
@@ -1487,19 +1648,68 @@ function renderShop(){
     for(var ik in EQUIP[sl].items)(function(k){
       var it=EQUIP[sl].items[k],owned=save.equipOwned[sl].indexOf(k)>=0;
       egrid.appendChild(shopButton(it.label+'<br>'+it.desc+'<br>'+
-        (save.equip[sl]===k?'✅ Dipakai':owned?'Klik buat pakai':'🪙 '+it.price),
+        (save.equip[sl]===k?'✅ Dipakai':owned?'Klik buat pakai':it.dprice?'💎 '+it.dprice:'🪙 '+it.price),
         save.equip[sl]===k,function(){
         initAudio();
         if(save.equipOwned[sl].indexOf(k)<0){
-          if(save.gold<it.price){alert('Gold belum cukup! Butuh '+it.price+', gold kamu '+save.gold);return;}
-          save.gold-=it.price;save.equipOwned[sl].push(k);sfxBuy();
+          if(it.dprice){if(save.diamonds<it.dprice){alert('Diamond belum cukup! Butuh 💎 '+it.dprice+', diamond kamu '+save.diamonds);return;}
+            save.diamonds-=it.dprice;}
+          else{if(save.gold<it.price){alert('Gold belum cukup! Butuh '+it.price+', gold kamu '+save.gold);return;}
+            save.gold-=it.price;}
+          save.equipOwned[sl].push(k);sfxBuy();
         }
         save.equip[sl]=k;persist();renderShop();renderSkins();updateHUD();
       }));
     })(ik);
     box.appendChild(egrid);
   })(slot);
+  // Berkah premium pakai diamond
+  var bh=document.createElement('h3');bh.textContent='💎 BERKAH PREMIUM (pakai diamond, permanen!)';box.appendChild(bh);
+  var bgrid=document.createElement('div');bgrid.className='shopGrid';
+  for(var bk in BOOSTS)(function(k){
+    var bo=BOOSTS[k],lv=save.boost[k],maxed=lv>=bo.prices.length;
+    bgrid.appendChild(shopButton(bo.label+' Lv'+lv+'/'+bo.prices.length+'<br>'+bo.desc+'<br>'+
+      (maxed?'✅ MAKS':'💎 '+bo.prices[lv]),false,function(){
+      initAudio();
+      if(save.boost[k]>=bo.prices.length)return;
+      var price=bo.prices[save.boost[k]];
+      if(save.diamonds<price){alert('Diamond belum cukup! Butuh 💎 '+price+', diamond kamu '+save.diamonds+'. Kalahkan bos buat dapat diamond 👑');return;}
+      save.diamonds-=price;save.boost[k]++;persist();sfxBuy();renderShop();renderStatus();updateHUD();
+    }));
+  })(bk);
+  box.appendChild(bgrid);
+  var tip=document.createElement('p');
+  tip.textContent='💎 Cara dapat diamond: kalahkan BOS (+5), selesaikan lantai Menara (+1, lantai kelipatan 5 +5), combo x10 (+2), drop langka monster/elite.';
+  tip.style.cssText='font-size:12px;color:#a5f3fc;margin-top:8px;line-height:1.5';
+  box.appendChild(tip);
 }
+function fmtTime(sec){sec=Math.floor(sec||0);var m=Math.floor(sec/60),h=Math.floor(m/60);
+  return h>0?h+' jam '+(m%60)+' mnt':m>0?m+' mnt '+(sec%60)+' dtk':sec+' dtk';}
+function renderStatus(){
+  var box=document.getElementById('statusBox');if(!box)return;
+  var lv=player&&player.level?player.level:1,cd=cableDef(),st=save.stats;
+  var rows=[
+    ['⭐ Level (run terakhir)',lv],['❤️ HP Maks',maxHpCalc(lv)],
+    ['⚡ Energi Maks',maxEnergyCalc(lv)],['⚔️ Damage Tebasan',slashDamage()],
+    ['🔗 Kabel',cd.label+' (tarikan x'+cd.pull+', jangkauan '+cd.range+')'],
+    ['👕 Skin',skinDef().label],
+    ['⛑️ Helm',equipDef('helm').label],['🦸 Jubah',equipDef('cape').label],
+    ['🛡️ Armor',equipDef('armor').label+' (damage -'+Math.round((equipDef('armor').def||0)*100)+'%)'],
+    ['🪙 Gold',save.gold],['💎 Diamond',save.diamonds],
+    ['👹 Total Kill',st.kills],['👑 Bos Dikalahkan',st.bossKills],
+    ['🔥 Combo Terbaik','x'+st.bestCombo],['🏆 Skor Terbaik',st.bestScore],
+    ['🗼 Rekor Menara','Lantai '+save.bestTower],['🎮 Total Main',st.games+'x'],
+    ['⏱️ Waktu Main',fmtTime(st.playTime)],
+    ['⬆️ Upgrade','HP Lv'+save.up.hp+' • Energi Lv'+save.up.energy+' • Pedang Lv'+save.up.sword+' • Irit Lv'+save.up.cheap+' • Magnet Lv'+save.up.magnet],
+    ['💎 Berkah','HP Lv'+save.boost.hp+' • Energi Lv'+save.boost.energy+' • Pedang Lv'+save.boost.sword]
+  ];
+  var html='<h3>📊 STATUS KARAKTER</h3><div class="statGrid">';
+  for(var i=0;i<rows.length;i++)html+='<div>'+rows[i][0]+'</div><div style="text-align:right;font-weight:800;color:#fde68a">'+rows[i][1]+'</div>';
+  box.innerHTML=html+'</div>';
+}
+document.getElementById('statusToggle').addEventListener('click',function(){
+  document.getElementById('statusBox').classList.toggle('hidden');renderStatus();
+});
 document.getElementById('shopToggle').addEventListener('click',function(){
   document.getElementById('shopBox').classList.toggle('hidden');renderShop();
 });
@@ -1511,7 +1721,8 @@ function toMenu(){
   document.getElementById('overlay').classList.remove('hidden');
   document.getElementById('hud').classList.add('hidden');
   document.getElementById('btns').classList.add('hidden');
-  renderSkins();renderShop();updateHUD();
+  document.getElementById('ultBtn').classList.add('hidden');
+  renderSkins();renderShop();renderStatus();updateHUD();
 }
 document.getElementById('menuBtn').addEventListener('click',toMenu);
 document.getElementById('startBtn').addEventListener('click',start);
@@ -1520,7 +1731,7 @@ setMuted(muted);
 state='menu';player={x:480,y:430,vx:0,vy:0,r:14,grounded:true,cables:[],face:1,swing:0,
   energy:100,hp:100,level:1,xp:0,xpNext:60,invuln:0};
 projectiles=[];floaters=[];pickups=[];score=0;combo=0;bestCombo=0;elapsed=0;lives=3;wave=1;
-renderSkins();renderShop();
+renderSkins();renderShop();renderStatus();
 orbs=[];particles=[];slashes=[];shake=0;flashT=0;updateHUD();
 for(var i=0;i<4;i++)spawnOrb();
 resize();requestAnimationFrame(loop);

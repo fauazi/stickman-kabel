@@ -104,3 +104,12 @@ Detail kontrol & fitur: [`python/README.md`](python/README.md).
 ## Lisensi
 
 [MIT](LICENSE)
+
+
+## v1.5
+
+- Bar HUD HP/energi/XP lebih ramping + meter Ultimate
+- 💎 Diamond: dari bos (+5), lantai Menara, combo x10 (+2), drop langka/elite — buat skin Legendaris, Kabel Plasma, equipment Mythic, dan Berkah premium permanen
+- 📊 Layar Status karakter (level, HP, energi, damage, kabel, gold/diamond, kill, combo terbaik, rekor Menara, statistik main)
+- 👹 Monster baru: Tank, Swarm, Healer, Exploder, Shielded (tebas cepat buat tembus), Kelelawar zigzag, plus varian Elite ⭐
+- 🌪️ Ultimate **Badai Kabel**: meter terisi dari kill/combo/kena serangan, tombol besar kiri bawah menyala saat siap, tebas semua monster + kebal sesaat
