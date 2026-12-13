@@ -19,8 +19,9 @@ Satu file HTML, ringan, dan **full offline** (nggak butuh internet sama sekali).
   atur energi baik-baik, kayak main hero kabel beneran.
 - Cara lama juga bisa: tahan-geser di mana saja di layar, lepas buat nembak.
 
-## Fitur (v1.3)
+## Fitur (v1.4)
 
+- 🔗 **Perbaikan kabel v1.4:** tarikan lebih kuat & pasti narik (gaya angkat lawan gravitasi + jaminan kecepatan ke jangkar), bidikan lebih gampang nempel (snap jangkar/gedung lebih lebar), durasi kabel ikut jarak, lepas joystick tetap nembak walau jempol balik ke tengah, energi pas-pasan tetap bisa nembak, kabel nggak lagi ke-reset pas di atap.
 - ✨ **Upgrade visual v1.3:** parallax kota neon 3 lapis, langit gradien + nebula + bintang berkelip + bulan bercahaya, jendela gedung hangat/dingin, bayangan kontak, squash & stretch, jejak syal, garis kecepatan, tebasan melengkung, partikel additive (dibatasi 220 biar ringan), monster gradien dengan ciri khas per tipe (kristal shooter, sirip dasher, aura bos), cincin level-up, vignette sinematik, UI lebih halus. Gameplay tidak berubah, tetap offline & ringan.
 
 - 👹 **Monster bisa menyerang**: tipe normal (kontak), dasher (menerjang),

@@ -80,7 +80,7 @@
       👑 Tiap 15 kill muncul <b>BOS</b> besar — hadiah gold/XP-nya gede!<br>
       🗼 Mode <b>Menara</b>: selesaikan target tiap lantai, bos tiap lantai 5<br>
       👕🛒 Gold buat beli <b>skin, helm, jubah, armor, variasi kabel, dan upgrade</b> di bawah. Gold &amp; belanjaan tersimpan di HP<br>
-      🎵 Ada soundtrack &amp; efek suara — tombol 🔊 buat mute<br>✨ <b>v1.3:</b> visual upgrade — parallax kota neon, bayangan, jejak syal, tebasan melengkung
+      🎵 Ada soundtrack &amp; efek suara — tombol 🔊 buat mute<br>✨ <b>v1.4:</b> kabel diperbaiki — tarikan lebih kuat &amp; pasti narik, bidikan lebih gampang nempel, lepas joystick langsung nembak
     </div>
     <div class="selLabel">SKIN STICKMAN (klik buat pakai / beli)</div>
     <canvas id="skinPreview" width="220" height="110" style="margin:4px auto;background:#0b1428;border-radius:14px"></canvas>
@@ -150,7 +150,7 @@ var STARS=[],FAR_CITY=[],MID_CITY=[],scarfTrail=[],levelRingT=0,camX=0,vigGrad=n
  x=-30;while(x<1120){var w2=60+rnd()*80,h2=70+rnd()*150;MID_CITY.push({x:x,w:w2,h:h2,seed:Math.floor(rnd()*97)});x+=w2+10+rnd()*22;}
 })();
 var floorNum=1,floorKills=0,floorTarget=7;
-var GRAV=1500,CABLE_RANGE=460,MAX_CABLES=3,PULL=2600;
+var GRAV=1500,CABLE_RANGE=460,MAX_CABLES=3,PULL=3300; // v1.4: tarikan lebih kuat, jamin ngangkat lawan gravitasi
 // Kesulitan: dummySpeed, regen energi udara/tanah, biaya kabel pertama/rantai,
 // kecepatan minimum buat nebas, bonus jumlah dummy, waktu, pengali skor
 var DIFFS={
@@ -354,48 +354,69 @@ function updateHUD(){
 
 // ===== Raycast kabel: cari titik nempel terdekat searah bidikan =====
 function rayHit(ox,oy,dx,dy){
-  var best=null,bestT=cableDef().range;
-  // jangkar: lingkaran r=26, bidikan cukup dekat
+  var range=cableDef().range,best=null,bestT=range;
+  // jangkar: radius snap besar (64) biar bidikan nggak harus presisi banget
   for(var i=0;i<anchors.length;i++){
     var a=anchors[i],ax=a.x-ox,ay=a.y-oy;
     var t=ax*dx+ay*dy;
-    if(t>30&&t<bestT){
+    if(t>16&&t<bestT){
       var px=ox+dx*t,py=oy+dy*t;
       var d=Math.hypot(a.x-px,a.y-py);
-      if(d<34){best={x:a.x,y:a.y};bestT=t;}
+      if(d<64){best={x:a.x,y:a.y};bestT=t;}
     }
   }
-  // gedung: ray vs AABB
+  // gedung: ray vs AABB yang diperlebar 16px (tepi gedung ikut nangkep kabel)
+  var PAD=16;
   for(var j=0;j<buildings.length;j++){
     var b=buildings[j];
+    var bx=b.x-PAD,by=b.y-PAD,bw=b.w+PAD*2,bh=b.h+PAD*2;
     var tmin=0,tmax=bestT,ok=true;
-    if(Math.abs(dx)<1e-6){if(ox<b.x||ox>b.x+b.w)ok=false;}
-    else{var t1=(b.x-ox)/dx,t2=(b.x+b.w-ox)/dx;if(t1>t2){var tmp=t1;t1=t2;t2=tmp;}tmin=Math.max(tmin,t1);tmax=Math.min(tmax,t2);if(tmin>tmax)ok=false;}
+    if(Math.abs(dx)<1e-6){if(ox<bx||ox>bx+bw)ok=false;}
+    else{var t1=(bx-ox)/dx,t2=(bx+bw-ox)/dx;if(t1>t2){var tmp=t1;t1=t2;t2=tmp;}tmin=Math.max(tmin,t1);tmax=Math.min(tmax,t2);if(tmin>tmax)ok=false;}
     if(ok){
-      if(Math.abs(dy)<1e-6){if(oy<b.y||oy>b.y+b.h)ok=false;}
-      else{var t3=(b.y-oy)/dy,t4=(b.y+b.h-oy)/dy;if(t3>t4){var tmp2=t3;t3=t4;t4=tmp2;}tmin=Math.max(tmin,t3);tmax=Math.min(tmax,t4);if(tmin>tmax)ok=false;}
+      if(Math.abs(dy)<1e-6){if(oy<by||oy>by+bh)ok=false;}
+      else{var t3=(by-oy)/dy,t4=(by+bh-oy)/dy;if(t3>t4){var tmp2=t3;t3=t4;t4=tmp2;}tmin=Math.max(tmin,t3);tmax=Math.min(tmax,t4);if(tmin>tmax)ok=false;}
     }
-    if(ok&&tmin>24&&tmin<bestT){best={x:ox+dx*tmin,y:oy+dy*tmin};bestT=tmin;}
+    if(ok&&tmin>10&&tmin<bestT){best={x:ox+dx*tmin,y:oy+dy*tmin};bestT=tmin;}
+  }
+  // fallback snap: belum kena apa-apa? jangkar terdekat dalam jangkauan+90
+  // dan sudut bidik < ~30 derajat otomatis ketangkep (anti "kok nggak nempel")
+  if(!best){
+    var bestDot=.86;
+    for(var k=0;k<anchors.length;k++){
+      var aa=anchors[k],vx=aa.x-ox,vy=aa.y-oy,dist=Math.hypot(vx,vy)||1;
+      var dot=(vx*dx+vy*dy)/dist;
+      if(dist<range+90&&dist>30&&dot>bestDot){bestDot=dot;best={x:aa.x,y:aa.y};}
+    }
   }
   return best;
 }
 function fireCable(dx,dy){
   if(state!=='playing')return;
+  var len=Math.hypot(dx,dy)||1;dx/=len;dy/=len;
   // kabel pertama 17 energi, kabel rantai saat masih ada kabel aktif cuma 12
   var cd=cableDef();
   var cost=gameMode==='latihan'?0:Math.round((player.cables.length?DIFF.chain:DIFF.cost)*cd.cost*Math.max(.6,1-save.up.cheap*.08));
-  if(player.energy<cost){flashEnergy();return;}
+  // energi pas-pasan tetap boleh nembak (dipotong habis) biar nggak terasa "kabel nggak jalan"
+  if(player.energy<cost*.5){flashEnergy();addFloater(player.x,player.y-40,'⚡ Energi kurang!','#fb7185');sfxMiss();return;}
   var hit=rayHit(player.x,player.y,dx,dy);
-  if(!hit){ // kabel meleset: tetap keluar sebentar, energi tidak terpotong penuh
+  if(!hit){ // kabel meleset: kasih tahu jelas, energi tidak terpotong penuh
     if(gameMode!=='latihan')player.energy=Math.max(0,player.energy-5);
     slashes.push({x1:player.x,y1:player.y,x2:player.x+dx*180,y2:player.y+dy*180,t:.12,c:'#64748b'});sfxMiss();
+    addFloater(player.x+dx*90,player.y+dy*90-10,'Meleset!','#94a3b8');
     updateHUD();return;
   }
-  player.energy-=cost;
+  player.energy=Math.max(0,player.energy-cost);
   // multi-kabel: kabel baru TIDAK membatalkan kabel lama; maks 3 aktif,
   // kabel ke-4 menggantikan yang paling tua biar tetap bisa chain cepat
   if(player.cables.length>=MAX_CABLES)player.cables.shift();
-  player.cables.push({x:hit.x,y:hit.y,t:0,type:save.cable});sfxCable();
+  var dist=Math.hypot(hit.x-player.x,hit.y-player.y);
+  // durasi kabel ikut jarak (dulu tetap .85dtk, kabel jauh keburu lepas sebelum narik)
+  player.cables.push({x:hit.x,y:hit.y,t:0,maxT:Math.max(.95,Math.min(1.7,dist/430)),type:save.cable});sfxCable();
+  // dorongan awal ke arah jangkar + angkat dikit: jaminan lepas landas dari tanah/atap
+  var ux=(hit.x-player.x)/(dist||1),uy=(hit.y-player.y)/(dist||1);
+  player.vx+=ux*170;player.vy+=uy*170-60;
+  if(player.grounded)player.y-=3;
   player.grounded=false;
   burst(hit.x,hit.y,'#2dd4bf',6);
   updateHUD();
@@ -585,8 +606,8 @@ function nextFloor(){
 
 // ===== Input: joystick kanan + tahan-geser cadangan (multi-touch) =====
 // Joystick di kanan bawah arena logis; dorong ke arah tujuan, lepas = tembak kabel.
-var JOY_X=850,JOY_Y=428,JOY_R=62,JOY_KNOB_R=27,JOY_MAX=48,JOY_DEAD=14,JOY_HIT=98;
-var pointers={},joyId=null,dragId=null,joyVec=null,dragAim=null,joyKnob=null;
+var JOY_X=850,JOY_Y=428,JOY_R=62,JOY_KNOB_R=27,JOY_MAX=48,JOY_DEAD=10,JOY_HIT=98;
+var pointers={},joyId=null,dragId=null,joyVec=null,dragAim=null,joyKnob=null,joyLastVec=null,dragLastAim=null;
 function toGameXY(cx,cy){return{x:(cx-offX)/scale,y:(cy-offY)/scale};}
 function refreshAim(){
   aim=joyVec||dragAim||null;
@@ -595,8 +616,8 @@ function joyUpdate(p){
   var vx=p.x-JOY_X,vy=p.y-JOY_Y,len=Math.hypot(vx,vy);
   var cl=len>JOY_MAX?JOY_MAX/len:1;
   joyKnob={x:vx*cl,y:vy*cl};
-  if(len>JOY_DEAD)joyVec={dx:vx/len,dy:vy/len,mag:Math.min(1,len/JOY_MAX)};
-  else joyVec=null;
+  if(len>JOY_DEAD){joyVec={dx:vx/len,dy:vy/len,mag:Math.min(1,len/JOY_MAX)};joyLastVec=joyVec;}
+  else joyVec=null; // arah terakhir tetap diingat: jempol balik ke tengah pas lepas tetap nembak
   refreshAim();
 }
 function pointerDown(id,p){
@@ -616,21 +637,29 @@ function pointerMove(id,p){
   if(rec.type==='joy'){joyUpdate(p);}
   else{
     var dx=p.x-rec.sx,dy=p.y-rec.sy,len=Math.hypot(dx,dy);
-    dragAim=len>14?{dx:dx/len,dy:dy/len}:null;
+    dragAim=len>10?{dx:dx/len,dy:dy/len}:null;if(dragAim)dragLastAim=dragAim;
     refreshAim();
   }
 }
-function pointerUp(id,fire){
+function pointerUp(id,fire,p){
   var rec=pointers[id];if(!rec)return;
   delete pointers[id];
   if(rec.type==='joy'){
-    if(fire&&joyVec&&state==='playing')fireCable(joyVec.dx,joyVec.dy);
-    joyId=null;joyVec=null;joyKnob=null;
+    if(p)joyUpdate(p); // posisi jari terakhir ikut dihitung
+    var jv=joyVec||joyLastVec;
+    if(fire&&jv&&state==='playing')fireCable(jv.dx,jv.dy);
+    joyId=null;joyVec=null;joyKnob=null;joyLastVec=null;
   }else{
-    if(fire&&dragAim&&state==='playing')fireCable(dragAim.dx,dragAim.dy);
-    dragId=null;dragAim=null;
+    if(p)pointerMoveKeep(rec,p);
+    var dv=dragAim||dragLastAim;
+    if(fire&&dv&&state==='playing')fireCable(dv.dx,dv.dy);
+    dragId=null;dragAim=null;dragLastAim=null;
   }
   refreshAim();
+}
+function pointerMoveKeep(rec,p){
+  var dx=p.x-rec.sx,dy=p.y-rec.sy,len=Math.hypot(dx,dy);
+  if(len>10){dragAim={dx:dx/len,dy:dy/len};dragLastAim=dragAim;}
 }
 function eachTouch(e,fn){
   for(var i=0;i<e.changedTouches.length;i++){
@@ -640,11 +669,11 @@ function eachTouch(e,fn){
 }
 canvas.addEventListener('touchstart',function(e){e.preventDefault();eachTouch(e,pointerDown);},{passive:false});
 canvas.addEventListener('touchmove',function(e){e.preventDefault();eachTouch(e,pointerMove);},{passive:false});
-canvas.addEventListener('touchend',function(e){e.preventDefault();eachTouch(e,function(id){pointerUp(id,true);});},{passive:false});
+canvas.addEventListener('touchend',function(e){e.preventDefault();eachTouch(e,function(id,p){pointerUp(id,true,p);});},{passive:false});
 canvas.addEventListener('touchcancel',function(e){e.preventDefault();eachTouch(e,function(id){pointerUp(id,false);});},{passive:false});
 canvas.addEventListener('mousedown',function(e){pointerDown('mouse',toGameXY(e.clientX,e.clientY));});
 window.addEventListener('mousemove',function(e){pointerMove('mouse',toGameXY(e.clientX,e.clientY));});
-window.addEventListener('mouseup',function(){pointerUp('mouse',true);});
+window.addEventListener('mouseup',function(e){pointerUp('mouse',true,toGameXY(e.clientX,e.clientY));});
 
 function segDist(px,py,x1,y1,x2,y2){
   var dx=x2-x1,dy=y2-y1,len2=dx*dx+dy*dy||1;
@@ -669,15 +698,22 @@ function update(dt){
   player.energy=gameMode==='latihan'?maxEnergyCalc(player.level):Math.min(maxEnergyCalc(player.level),player.energy+(player.grounded?DIFF.regenGround:DIFF.regenAir)*equipDef('cape').regen*dt);
   // fisika
   player.vy+=GRAV*dt;
-  // semua kabel aktif menarik bersamaan (tarikan kabel tambahan sedikit lebih lemah)
+  // semua kabel aktif menarik bersamaan (kabel TERBARU paling kuat)
   for(var ci=player.cables.length-1;ci>=0;ci--){
     var cab=player.cables[ci];
     var dx=cab.x-player.x,dy=cab.y-player.y;
     var d=Math.hypot(dx,dy)||1;
-    var pull=PULL*(CABLES[cab.type]||CABLES.standar).pull*equipDef('cape').pull*(ci===0?1:ci===1?.85:.7);
-    player.vx+=dx/d*pull*dt;player.vy+=dy/d*pull*dt;
+    var ux=dx/d,uy=dy/d;
+    var rank=player.cables.length-1-ci; // 0 = kabel terbaru
+    var pull=PULL*(CABLES[cab.type]||CABLES.standar).pull*equipDef('cape').pull*(rank===0?1:rank===1?.88:.76);
+    player.vx+=ux*pull*dt;player.vy+=uy*pull*dt;
+    // jangkar di atas: tambah gaya angkat biar komponen vertikal PASTI ngalahin gravitasi
+    if(uy<-.12)player.vy-=1150*dt;
+    // jaminan kecepatan menuju jangkar: kalau masih menjauh/pelan, ditarik masuk
+    var vt=player.vx*ux+player.vy*uy;
+    if(vt<320){var boost=(320-vt)*Math.min(1,dt*7);player.vx+=ux*boost;player.vy+=uy*boost;}
     cab.t+=dt;
-    if(d<34||cab.t>.85)player.cables.splice(ci,1); // kabel ini sampai/lepas, yg lain lanjut
+    if(d<40||cab.t>(cab.maxT||1.2))player.cables.splice(ci,1); // sampai/timeout, yg lain lanjut
   }
   // batas kecepatan biar tetap terkendali
   var sp=Math.hypot(player.vx,player.vy),MAX=980;
@@ -689,7 +725,8 @@ function update(dt){
   var wasGrounded=player.grounded;player.grounded=false;
   for(var i=0;i<buildings.length;i++){
     var b=buildings[i];
-    if(player.x>b.x-8&&player.x<b.x+b.w+8&&player.y+player.r>b.y&&player.y+player.r<b.y+34&&player.vy>=0){
+    // selama kabel aktif, jangan mendarat/membatalkan kabel (dulu kabel horizontal dari atap langsung ke-reset)
+    if(player.cables.length===0&&player.x>b.x-8&&player.x<b.x+b.w+8&&player.y+player.r>b.y&&player.y+player.r<b.y+34&&player.vy>=0){
       player.y=b.y-player.r;player.vy=0;player.vx*=Math.pow(.02,dt);player.grounded=true;player.cables.length=0;
     }
   }
@@ -1468,7 +1505,7 @@ document.getElementById('shopToggle').addEventListener('click',function(){
 });
 setDifficulty('normal');setMode('timer');
 function toMenu(){
-  state='menu';pointers={};joyId=null;dragId=null;joyVec=null;dragAim=null;joyKnob=null;aim=null;
+  state='menu';pointers={};joyId=null;dragId=null;joyVec=null;dragAim=null;joyKnob=null;joyLastVec=null;dragLastAim=null;aim=null;
   document.getElementById('finalBox').classList.add('hidden');
   document.getElementById('startBtn').textContent='▶ MULAI MAIN';
   document.getElementById('overlay').classList.remove('hidden');
