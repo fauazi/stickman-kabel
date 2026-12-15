@@ -19,8 +19,22 @@ Satu file HTML, ringan, dan **full offline** (nggak butuh internet sama sekali).
   atur energi baik-baik, kayak main hero kabel beneran.
 - Cara lama juga bisa: tahan-geser di mana saja di layar, lepas buat nembak.
 
-## Fitur (v1.4)
+## Fitur (v1.8)
 
+- 🧲 **Fisika beneran v1.8:** ayunan pendulum (kabel panjang berayun lebih
+  lambat, kecepatan puncak di titik terendah — lepas kabel di bawah =
+  meluncur paling kencang), kabel elastis kayak pegas (Hukum Hooke),
+  tegangan kabel yang naik kalau ngebut di kabel pendek (kabel menguning,
+  memerah, lalu bisa **putus**), momentum tetap pas kabel lepas + hambatan
+  udara, titik-titik perkiraan lintasan proyektil pas membidik, tumbukan
+  ikut massa (monster berat susah terpental), dan HUD kecil kecepatan +
+  tegangan kabel.
+- 🎯 **v1.7:** Tanda Mangsa (refund energi), kabel beruntun lebih murah,
+  damage ikut kecepatan terbang, bos fase 2 ngamuk, quest harian +
+  achievement, tombol pause, tutorial dalam game, mode kualitas hemat.
+- 💎 **v1.5–v1.6:** HUD ramping, mata uang diamond + item premium, layar
+  Status, variasi monster (Tank, Swarm, Healer, Exploder, Shielded,
+  Kelelawar, Elite), Ultimate Badai Kabel, perbaikan bug jatuh tembus tanah.
 - 🔗 **Perbaikan kabel v1.4:** tarikan lebih kuat & pasti narik (gaya angkat lawan gravitasi + jaminan kecepatan ke jangkar), bidikan lebih gampang nempel (snap jangkar/gedung lebih lebar), durasi kabel ikut jarak, lepas joystick tetap nembak walau jempol balik ke tengah, energi pas-pasan tetap bisa nembak, kabel nggak lagi ke-reset pas di atap.
 - ✨ **Upgrade visual v1.3:** parallax kota neon 3 lapis, langit gradien + nebula + bintang berkelip + bulan bercahaya, jendela gedung hangat/dingin, bayangan kontak, squash & stretch, jejak syal, garis kecepatan, tebasan melengkung, partikel additive (dibatasi 220 biar ringan), monster gradien dengan ciri khas per tipe (kristal shooter, sirip dasher, aura bos), cincin level-up, vignette sinematik, UI lebih halus. Gameplay tidak berubah, tetap offline & ringan.
 
@@ -62,8 +76,9 @@ eksternal, nggak ada CDN — satu file itu saja.
 
 ## APK Android
 
-APK siap install ada di [`releases/stickman-kabel-v3.apk`](releases/stickman-kabel-v3.apk)
-(±150 KB, Android 5.0+, full offline, tanpa permission apa pun).
+APK siap install ada di [`releases/stickman-kabel-v9.apk`](releases/stickman-kabel-v9.apk)
+(v1.8, ±162 KB, Android 5.0+, full offline, tanpa permission apa pun).
+Install menimpa versi lama, progress/gold/item tetap aman.
 Karena bukan dari Play Store, izinkan "Install unknown apps" saat memasang.
 
 ### Build APK sendiri

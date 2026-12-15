@@ -70,7 +70,7 @@
   <div class="pill hidden" id="livesPill"><small>NYAWA</small><span id="lives">❤️❤️❤️</span></div>
 </div>
 <button id="ultBtn" class="hidden" type="button">🌪️<br>ULTI<br><span id="ultPct">0%</span></button>
-<div id="btns" class="hidden"><button class="muteBtn" type="button">🔊</button><button id="menuBtn" type="button">☰ Menu</button><button id="restartBtn" type="button">↻ Ulang</button></div>
+<div id="btns" class="hidden"><button id="pauseBtn" type="button">⏸️</button><button class="muteBtn" type="button">🔊</button><button id="menuBtn" type="button">☰ Menu</button><button id="restartBtn" type="button">↻ Ulang</button></div>
 
 <div id="overlay">
   <div id="card">
@@ -87,11 +87,14 @@
       👑 Tiap 15 kill muncul <b>BOS</b> besar — hadiah gold/XP-nya gede!<br>
       🗼 Mode <b>Menara</b>: selesaikan target tiap lantai, bos tiap lantai 5<br>
       👕🛒 Gold buat beli <b>skin, helm, jubah, armor, variasi kabel, dan upgrade</b> di bawah. Gold &amp; belanjaan tersimpan di HP<br>
-      🎵 Ada soundtrack &amp; efek suara — tombol 🔊 buat mute<br>💎 <b>Diamond</b> dari bos, lantai Menara, combo x10, dan drop langka — buat beli item premium di toko!<br>🌪️ <b>Ultimate Badai Kabel:</b> meter terisi dari kill/combo/kena serangan, tombol besar kiri bawah pas menyala!<br>👹 Monster baru: <b>Tank, Swarm, Healer, Exploder, Shielded, Kelelawar</b>!<br>✨ <b>v1.5:</b> bar HUD lebih ramping + layar Status
+      🎵 Ada soundtrack &amp; efek suara — tombol 🔊 buat mute<br>💎 <b>Diamond</b> dari bos, lantai Menara, combo x10, dan drop langka — buat beli item premium di toko!<br>🌪️ <b>Ultimate Badai Kabel:</b> meter terisi dari kill/combo/kena serangan, tombol besar kiri bawah pas menyala!<br>👹 Monster baru: <b>Tank, Swarm, Healer, Exploder, Shielded, Kelelawar</b>!<br>✨ <b>v1.7:</b> tanda mangsa refund energi, chain kabel cepat makin murah, damage naik ikut kecepatan, hitstop, quest harian, pencapaian, tombol pause, mode hemat<br>🧲 <b>v1.8 FISIKA:</b> ayunan pendulum (kabel panjang = ayun lambat tapi kencang di bawah), momentum pas kabel lepas, hambatan udara, kabel elastis kayak pegas, dan <b>tegangan kabel</b> — ngebut + kabel panjang = tegangan naik, kabel bisa <b>PUTUS</b>! Titik-titik putih pas bidik = perkiraan lintasan terbangmu<br>🎯 <b>Tanda Mangsa:</b> tebas monster tanpa membunuh = dapat tanda (maks 2). Tebasan berikutnya refund <b>+8 energi per tanda</b> — rute kabel lewat monster biar energi awet!<br>⛓️ <b>Chain cepat:</b> kabel berikutnya dalam 2 detik biayanya turun 2 tiap kabel
     </div>
     <div class="selLabel">SKIN STICKMAN (klik buat pakai / beli)</div>
     <canvas id="skinPreview" width="220" height="110" style="margin:4px auto;background:#0b1428;border-radius:14px"></canvas>
     <div id="skinRow"></div>
+    <button id="questToggle" type="button" style="background:#7c3aed;color:#fff;box-shadow:none">🎯 QUEST HARIAN &amp; PENCAPAIAN</button>
+    <div id="questBox" class="hidden" style="text-align:left;background:#0b1428;border-radius:14px;padding:10px 12px;margin:8px 0;font-size:13px;line-height:1.5"></div>
+    <button id="qualityToggle" type="button" style="background:#334155;color:#e2e8f0;box-shadow:none">⚙️ KUALITAS: NORMAL</button>
     <button id="statusToggle" type="button">📊 STATUS KARAKTER</button>
     <div id="statusBox" class="hidden"></div>
     <button id="shopToggle" type="button">🛒 TOKO: UPGRADE &amp; VARIASI KABEL</button>
@@ -151,6 +154,7 @@ var anchors=[{x:120,y:90},{x:480,y:70},{x:850,y:90},{x:280,y:170},{x:690,y:160}]
 
 var player,orbs,particles,slashes,aim,state,score,combo,bestCombo,timeLeft,wave,spawnTimer,shake,lastTs;
 var projectiles=[],floaters=[],pickups=[],banner=null,redFlash=0,kills=0,runGold=0,runDiamonds=0,ultMeter=0,ultFxT=0,killsSinceBoss=0,bossRef=null;
+var hitStop=0,announce=null,paused=false,chainWindow=0,chainCount=0,tutStep=0;
 // Visual v1.3: lapisan parallax + bintang + jejak syal (dihitung sekali, ringan di HP)
 var STARS=[],FAR_CITY=[],MID_CITY=[],scarfTrail=[],levelRingT=0,camX=0,vigGrad=null;
 (function(){var seed=7;function rnd(){seed=(seed*16807)%2147483647;return seed/2147483647;}
@@ -160,6 +164,17 @@ var STARS=[],FAR_CITY=[],MID_CITY=[],scarfTrail=[],levelRingT=0,camX=0,vigGrad=n
 })();
 var floorNum=1,floorKills=0,floorTarget=7;
 var GRAV=1500,CABLE_RANGE=460,MAX_CABLES=3,PULL=3300; // v1.4: tarikan lebih kuat, jamin ngangkat lawan gravitasi
+// ===== v1.8 FISIKA =====
+// Pendulum: ayunan diatur gravitasi + panjang kabel (T=2π√(L/g), kabel panjang ayun lebih lambat).
+// Pegas (Hooke F=k·x, k∝1/L): kabel panjang lebih melar/mantul, kabel pendek kaku & menyentak.
+// Tegangan T=m(v²/L+g·cosθ): ngebut di kabel panjang = tegangan besar, lewat batas kabel PUTUS,
+// momentum tetap (kecepatan tidak hilang pas putus/lepas). Hambatan udara ∝ v².
+var PHYS={mass:1,dragK:0.00016,springBase:340000,tensionLimit:5200,winch:0.55};
+function physTension(vTang,len,cosTheta){return PHYS.mass*(vTang*vTang/Math.max(40,len)+GRAV*cosTheta);}
+function physSpringK(len,pullMul){return PHYS.springBase/Math.max(80,len)*(pullMul||1);}
+function physDrag(vx,vy,dt){var sp=Math.hypot(vx,vy);if(sp<1)return[vx,vy];var f=Math.max(0,1-PHYS.dragK*sp*dt);return[vx*f,vy*f];}
+function physPendulumPeriod(len){return 2*Math.PI*Math.sqrt(Math.max(40,len)/GRAV);}
+var physHud={speed:0,tension:0,tensionPct:0};
 // Kesulitan: dummySpeed, regen energi udara/tanah, biaya kabel pertama/rantai,
 // kecepatan minimum buat nebas, bonus jumlah dummy, waktu, pengali skor
 var DIFFS={
@@ -191,7 +206,8 @@ var SAVE_KEY='stickmanKabelSaveV3';
 var save={gold:0,diamonds:0,boost:{hp:0,energy:0,sword:0},stats:{kills:0,bossKills:0,bestCombo:0,bestScore:0,games:0,playTime:0},skin:'klasik',skins:['klasik'],cable:'standar',cables:['standar'],
   up:{hp:0,energy:0,sword:0,cheap:0,magnet:0},bestTower:0,
   equip:{helm:'none',cape:'none',armor:'none'},equipOwned:{helm:['none'],cape:['none'],armor:['none']},
-  fragments:{helm:0,cape:0,armor:0,skin:0,cable:0}};
+  fragments:{helm:0,cape:0,armor:0,skin:0,cable:0},quality:'normal',tutorialDone:false,
+  daily:null,ach:{}};
 try{var rawSave=localStorage.getItem(SAVE_KEY);
   if(rawSave){var parsed=JSON.parse(rawSave);
     for(var sk in save)if(parsed[sk]!==undefined)save[sk]=parsed[sk];
@@ -201,7 +217,8 @@ try{var rawSave=localStorage.getItem(SAVE_KEY);
     if(!save.fragments)save.fragments={helm:0,cape:0,armor:0,skin:0,cable:0};
     if(save.diamonds===undefined)save.diamonds=0;
     if(!save.boost)save.boost={hp:0,energy:0,sword:0};
-    if(!save.stats)save.stats={kills:0,bossKills:0,bestCombo:0,bestScore:0,games:0,playTime:0};}}catch(e){}
+    if(!save.stats)save.stats={kills:0,bossKills:0,bestCombo:0,bestScore:0,games:0,playTime:0};
+    if(!save.quality)save.quality='normal';if(!save.ach)save.ach={};}}catch(e){}
 function persist(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(save));}catch(e){}}
 var SKINS={
   klasik:{label:'Klasik',price:0,body:'#f8fafc',scarf:'#fb7185',eye:'#2dd4bf',sword:'#fbbf24',acc:'none'},
@@ -213,13 +230,13 @@ var SKINS={
   legendaris:{label:'Legendaris',price:0,dprice:30,body:'#a5f3fc',scarf:'#e879f9',eye:'#fbbf24',sword:'#67e8f9',acc:'crown'}
 };
 var CABLES={
-  standar:{label:'Kabel Standar',price:0,pull:1,range:460,cost:1,color:'#e2e8f0',desc:'seimbang'},
-  hemat:{label:'Kabel Hemat',price:120,pull:.82,range:460,cost:.55,color:'#4ade80',desc:'energi super hemat, tarikan pelan'},
-  cepat:{label:'Kabel Cepat',price:180,pull:1.38,range:460,cost:1.3,color:'#22d3ee',desc:'tarikan ngebut, energi boros'},
-  panjang:{label:'Kabel Panjang',price:260,pull:.95,range:640,cost:1.1,color:'#c084fc',desc:'jangkauan jauh banget'},
-  listrik:{label:'Kabel Listrik',price:420,pull:1.05,range:500,cost:1.15,color:'#facc15',desc:'monster dekat kabel kesetrum'},
-  api:{label:'Kabel Api',price:650,pull:1.1,range:500,cost:1.2,color:'#fb923c',desc:'monster dekat kabel terbakar'},
-  plasma:{label:'Kabel Plasma 💎',price:0,dprice:40,pull:1.28,range:580,cost:.8,color:'#67e8f9',desc:'PREMIUM: ngebut, jauh, hemat + setrum'}
+  standar:{label:'Kabel Standar',price:0,pull:1,strength:1,range:460,cost:1,color:'#e2e8f0',desc:'seimbang'},
+  hemat:{label:'Kabel Hemat',price:120,pull:.82,strength:.8,range:460,cost:.55,color:'#4ade80',desc:'energi super hemat, tarikan pelan'},
+  cepat:{label:'Kabel Cepat',price:180,pull:1.38,strength:1.05,range:460,cost:1.3,color:'#22d3ee',desc:'tarikan ngebut, energi boros'},
+  panjang:{label:'Kabel Panjang',price:260,pull:.95,strength:1.2,range:640,cost:1.1,color:'#c084fc',desc:'jangkauan jauh banget'},
+  listrik:{label:'Kabel Listrik',price:420,pull:1.05,strength:1.1,range:500,cost:1.15,color:'#facc15',desc:'monster dekat kabel kesetrum'},
+  api:{label:'Kabel Api',price:650,pull:1.1,strength:1.1,range:500,cost:1.2,color:'#fb923c',desc:'monster dekat kabel terbakar'},
+  plasma:{label:'Kabel Plasma 💎',price:0,dprice:40,pull:1.28,strength:1.5,range:580,cost:.8,color:'#67e8f9',desc:'PREMIUM: ngebut, jauh, hemat + setrum'}
 };
 var UPGRADES={
   hp:{label:'❤️ +HP Maks',base:80,desc:'+20 HP maks / level'},
@@ -303,6 +320,59 @@ function skinDef(){return SKINS[save.skin]||SKINS.klasik;}
 function maxHpCalc(lv){return 100+save.up.hp*20+(lv-1)*10+equipDef('helm').hp+equipDef('armor').hp+(save.boost?save.boost.hp*30:0);}
 function slashDamage(){return 1+save.up.sword*.5+(save.boost?save.boost.sword:0);}
 function maxEnergyCalc(lv){return 100+save.up.energy*15+(lv-1)*5+(save.boost?save.boost.energy*20:0);}
+
+// ===== v1.7: Quest harian + Pencapaian =====
+function todayKey(){var d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();}
+function ensureDaily(){
+  if(!save.daily||save.daily.date!==todayKey())
+    save.daily={date:todayKey(),kills:0,boss:0,combo:0,claimed:{}};
+  return save.daily;
+}
+var QUESTS=[
+  {id:'k30',label:'👹 Bunuh 30 monster',key:'kills',target:30,gold:150,dia:0},
+  {id:'c8',label:'🔥 Combo x8',key:'combo',target:8,gold:100,dia:1},
+  {id:'b1',label:'👑 Kalahkan 1 BOS',key:'boss',target:1,gold:200,dia:2}
+];
+var ACHS=[
+  {id:'k100',label:'👹 100 kill total',val:function(){return save.stats.kills;},target:100,gold:200},
+  {id:'k500',label:'👹 500 kill total',val:function(){return save.stats.kills;},target:500,gold:600,dia:3},
+  {id:'b5',label:'👑 5 bos dikalahkan',val:function(){return save.stats.bossKills;},target:5,gold:400,dia:2},
+  {id:'c15',label:'🔥 Combo terbaik x15',val:function(){return save.stats.bestCombo;},target:15,gold:300,dia:2},
+  {id:'t10',label:'🗼 Rekor Menara lantai 10',val:function(){return save.bestTower;},target:10,gold:500,dia:3}
+];
+function checkAchievements(){
+  for(var i=0;i<ACHS.length;i++){var a=ACHS[i];
+    if(!save.ach[a.id]&&a.val()>=a.target){
+      save.ach[a.id]=1;save.gold+=a.gold;if(a.dia)save.diamonds+=a.dia;persist();
+      showBanner('🏆 PENCAPAIAN! '+a.label,'+'+a.gold+' gold'+(a.dia?' +'+a.dia+' 💎':''));
+      if(player)addFloater(player.x,player.y-64,'🏆 +'+a.gold+' 🪙','#fbbf24');
+      sfxLevel();
+    }}
+}
+function renderQuests(){
+  var box=document.getElementById('questBox');if(!box)return;
+  var d=ensureDaily();box.innerHTML='';
+  var h=document.createElement('h3');h.textContent='🎯 QUEST HARIAN (reset tiap hari)';
+  h.style.cssText='font-size:13px;color:#c4b5fd;margin:2px 0 6px';box.appendChild(h);
+  QUESTS.forEach(function(q){
+    var prog=Math.min(d[q.key],q.target),done=prog>=q.target,claimed=d.claimed[q.id];
+    var b=shopButton(q.label+' — '+prog+'/'+q.target+'<br>Hadiah: 🪙 '+q.gold+(q.dia?' + 💎 '+q.dia:'')+
+      (claimed?'<br>✅ Sudah diklaim':done?'<br>🎉 KLIK BUAT KLAIM!':''),claimed,function(){
+      if(d.claimed[q.id])return;
+      if(d[q.key]<q.target){alert('Belum selesai: '+d[q.key]+'/'+q.target+'. Main lagi ya! 🎮');return;}
+      d.claimed[q.id]=1;save.gold+=q.gold;save.diamonds+=q.dia;persist();sfxBuy();
+      renderQuests();updateHUD();
+    });
+    b.style.width='100%';b.style.margin='3px 0';box.appendChild(b);
+  });
+  var h2=document.createElement('h3');h2.textContent='🏆 PENCAPAIAN';
+  h2.style.cssText='font-size:13px;color:#fbbf24;margin:10px 0 6px';box.appendChild(h2);
+  var html='';
+  ACHS.forEach(function(a){
+    html+='<div>'+(save.ach[a.id]?'✅':'⬜')+' '+a.label+' ('+Math.min(a.val(),a.target)+'/'+a.target+') — 🪙 '+a.gold+(a.dia?' + 💎 '+a.dia:'')+'</div>';
+  });
+  var div=document.createElement('div');div.innerHTML=html;box.appendChild(div);
+}
 function reset(){
   player={x:480,y:430,vx:0,vy:0,r:14,grounded:true,cables:[],face:1,swing:0,
     level:1,xp:0,xpNext:60,invuln:0,energy:0,hp:0};
@@ -311,7 +381,7 @@ function reset(){
   aim=null;pointers={};joyId=null;dragId=null;joyVec=null;dragAim=null;joyKnob=null;
   score=0;combo=0;bestCombo=0;totalTime=DIFF.time;kills=0;runGold=0;runDiamonds=0;ultMeter=0;ultFxT=0;killsSinceBoss=0;bossRef=null;
   timeLeft=(gameMode==='timer'||gameMode==='combo')?totalTime:0;
-  elapsed=0;lives=3;endWin=false;wave=1;spawnTimer=0;shake=0;
+  elapsed=0;lives=3;endWin=false;wave=1;spawnTimer=0;shake=0;hitStop=0;announce=null;paused=false;chainWindow=0;chainCount=0;tutStep=save.tutorialDone?99:0;ensureDaily();
   floorNum=1;floorKills=0;floorTarget=floorTargetCalc(1);
   if(gameMode==='menara')showBanner('🗼 LANTAI 1','Tebas '+floorTarget+' monster!');
   for(var i=0;i<4+DIFF.orbBonus;i++)spawnOrb();
@@ -355,7 +425,7 @@ function spawnOrb(type,x,y){
     y:y!==undefined?y:70+Math.random()*300,r:r,type:type,boss:false,elite:elite,
     vx:(Math.random()-.5)*90*sp*vMul,vy:(Math.random()-.5)*60*sp*vMul,t:Math.random()*6.28,
     hp:hp,maxHp:hp,state:'idle',stateT:0,atkCd:1.2+Math.random()*DIFF.atk.cd,
-    dashVx:0,dashVy:0,hitCd:0,burnT:0,flash:0,healCd:2.4,fuse:-1,baseY:0});
+    dashVx:0,dashVy:0,hitCd:0,burnT:0,flash:0,healCd:2.4,fuse:-1,baseY:0,prey:0});
   var o=orbs[orbs.length-1];o.baseY=o.y;
   if(type==='swarm'&&x===undefined&&Math.random()<.55){ // swarm datang berkelompok
     for(var si=0;si<2;si++)spawnOrb('swarm',Math.max(50,Math.min(W-50,o.x+(Math.random()-.5)*90)),Math.max(60,Math.min(400,o.y+(Math.random()-.5)*70)));
@@ -367,7 +437,7 @@ function spawnBoss(){
     +(gameMode==='menara'?(floorNum/5-1)*.6:(wave-1)*.15);
   var hp=Math.max(6,Math.round(12*scaleHp));
   var boss={x:W/2,y:120,r:42,type:'boss',boss:true,name:'👑 BOS: RAJA ROOFTOP',
-    vx:40,vy:0,t:0,hp:hp,maxHp:hp,state:'idle',stateT:0,atkCd:2.2,dashVx:0,dashVy:0,hitCd:0,burnT:0,flash:0,summonCd:6};
+    vx:40,vy:0,t:0,hp:hp,maxHp:hp,state:'idle',stateT:0,atkCd:2.2,dashVx:0,dashVy:0,hitCd:0,burnT:0,flash:0,summonCd:6,prey:0,phase2:false};
   orbs.push(boss);bossRef=boss;killsSinceBoss=0;
   showBanner('⚠️ BOS DATANG!','Raja Rooftop — tebas dia berkali-kali!');
   shake=9;sfxBoss();
@@ -447,7 +517,8 @@ function fireCable(dx,dy){
   var len=Math.hypot(dx,dy)||1;dx/=len;dy/=len;
   // kabel pertama 17 energi, kabel rantai saat masih ada kabel aktif cuma 12
   var cd=cableDef();
-  var cost=gameMode==='latihan'?0:Math.round((player.cables.length?DIFF.chain:DIFF.cost)*cd.cost*Math.max(.6,1-save.up.cheap*.08));
+  var chainDisc=chainWindow>0?Math.min(6,chainCount*2):0; // chain cepat dalam 2dtk: biaya turun 2/kabel (ala Fanny)
+  var cost=gameMode==='latihan'?0:Math.max(4,Math.round((player.cables.length?DIFF.chain:DIFF.cost)*cd.cost*Math.max(.6,1-save.up.cheap*.08))-chainDisc);
   // energi pas-pasan tetap boleh nembak (dipotong habis) biar nggak terasa "kabel nggak jalan"
   if(player.energy<cost*.5){flashEnergy();addFloater(player.x,player.y-40,'⚡ Energi kurang!','#fb7185');sfxMiss();return;}
   var hit=rayHit(player.x,player.y,dx,dy);
@@ -458,12 +529,14 @@ function fireCable(dx,dy){
     updateHUD();return;
   }
   player.energy=Math.max(0,player.energy-cost);
+  chainCount=chainWindow>0?chainCount+1:1;chainWindow=2;
+  if(tutStep===0)tutStep=1;else if(tutStep===1&&player.cables.length>=1)tutStep=2;
   // multi-kabel: kabel baru TIDAK membatalkan kabel lama; maks 3 aktif,
   // kabel ke-4 menggantikan yang paling tua biar tetap bisa chain cepat
   if(player.cables.length>=MAX_CABLES)player.cables.shift();
   var dist=Math.hypot(hit.x-player.x,hit.y-player.y);
   // durasi kabel ikut jarak (dulu tetap .85dtk, kabel jauh keburu lepas sebelum narik)
-  player.cables.push({x:hit.x,y:hit.y,t:0,maxT:Math.max(.95,Math.min(1.7,dist/430)),type:save.cable});sfxCable();
+  player.cables.push({x:hit.x,y:hit.y,t:0,maxT:Math.max(.95,Math.min(1.7,dist/430)),type:save.cable,len0:dist,rest:Math.max(36,dist*PHYS.winch),strain:0,tension:0});sfxCable();
   // dorongan awal ke arah jangkar + angkat dikit: jaminan lepas landas dari tanah/atap
   var ux=(hit.x-player.x)/(dist||1),uy=(hit.y-player.y)/(dist||1);
   player.vx+=ux*170;player.vy+=uy*170-60;
@@ -478,7 +551,8 @@ function burst(x,y,c,n){
   for(var i=0;i<n;i++){var a=Math.random()*6.28,s=60+Math.random()*240;
     particles.push({x:x,y:y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-50,t:.4+Math.random()*.35,c:c,
       r:1.8+Math.random()*2.8,g:340+Math.random()*320});}
-  if(particles.length>220)particles.splice(0,particles.length-220); // cap performa Realme C12
+  var pCap=save.quality==='hemat'?90:220;
+  if(particles.length>pCap)particles.splice(0,particles.length-pCap); // cap performa Realme C12
 }
 
 
@@ -640,13 +714,30 @@ function damageMonster(o,idx,dmg,quiet){
     o.flash=.18;o.hitCd=.35;burst(o.x,o.y,'#67e8f9',8);
     addFloater(o.x,o.y-o.r-18,'🛡️ TERTAHAN! Tebas lebih cepat!','#67e8f9');sfxHurt();return false;
   }
+  // Tanda Mangsa (ala Fanny): tanda lama refund energi, tebasan ini nambah tanda
+  if(!quiet&&player){
+    if(o.prey>0){var refund=o.prey*8;player.energy=Math.min(maxEnergyCalc(player.level),player.energy+refund);
+      addFloater(player.x,player.y-48,'🎯 +'+refund+' ⚡','#a3e635');}
+    o.prey=Math.min(2,(o.prey||0)+1);
+  }
   o.hp-=dmg;o.flash=.18;o.hitCd=.35;
   burst(o.x,o.y,'#fbbf24',8);
-  if(o.hp>0){if(!quiet)addFloater(o.x,o.y-o.r-16,'HP '+Math.ceil(o.hp)+'/'+o.maxHp,'#fda4af');return false;}
+  if(o.hp>0){
+    if(o.boss&&!o.phase2&&o.hp<=o.maxHp/2){o.phase2=true;
+      showBanner('👑 BOS NGAMUK! FASE 2','Serangannya lebih cepat & menyebar lebih lebar!');
+      shake=12;sfxBoss();burst(o.x,o.y,'#ef4444',36);}
+    if(!quiet)addFloater(o.x,o.y-o.r-16,'HP '+Math.ceil(o.hp)+'/'+o.maxHp+(o.prey?' 🎯x'+o.prey:''),'#fda4af');
+    return false;}
   // mati!
   orbs.splice(idx,1);
   kills++;killsSinceBoss++;save.stats.kills++;if(o.boss)save.stats.bossKills++;chargeUlt(o.boss?35:7);
   combo++;bestCombo=Math.max(bestCombo,combo);save.stats.bestCombo=Math.max(save.stats.bestCombo,combo);
+  hitStop=o.boss?.09:combo>=5?.05:.035; // hitstop: jeda mikro biar tebasan terasa nendang
+  var dly=ensureDaily();dly.kills++;if(o.boss)dly.boss++;dly.combo=Math.max(dly.combo,combo);persist();
+  if(tutStep===2)tutStep=3;
+  var annTxt=combo===3?'HEBAT! 🔥':combo===5?'GG! 🔥🔥':combo===8?'LEGENDARIS! 👑':combo===12?'TIDAK TERHENTIKAN! ⚡':'';
+  if(annTxt)announce={txt:annTxt+' x'+combo,t:1.1};
+  checkAchievements();
   if(combo>0&&combo%10===0){gainDiamond(2,o.x,o.y-34);showBanner('🔥 COMBO x'+combo+'!','+2 💎 Diamond!');}
   chargeUlt(Math.min(6,combo*.5));
   var pts=Math.round(((o.boss?1000:100)+(combo-1)*50)*DIFF.scoreMul);
@@ -775,6 +866,9 @@ function shootAt(o,speed,dmg,color,angOff){
 function update(dt){
   if(state!=='playing')return;
   elapsed+=dt;
+  if(chainWindow>0){chainWindow-=dt;if(chainWindow<=0)chainCount=0;}
+  if(announce){announce.t-=dt;if(announce.t<=0)announce=null;}
+  if(tutStep===3&&elapsed>2){save.tutorialDone=true;persist();tutStep=99;showBanner('🎓 TUTORIAL SELESAI!','Chain kabel cepat = hemat energi. Gas jadi pro!');}
   wave=1+Math.floor(elapsed/20);
   if(gameMode==='timer'||gameMode==='combo'){
     timeLeft-=dt;
@@ -782,8 +876,10 @@ function update(dt){
   }
   // energi: regen pelan di udara, lebih cepat di tanah (ngajarin manajemen energi)
   player.energy=gameMode==='latihan'?maxEnergyCalc(player.level):Math.min(maxEnergyCalc(player.level),player.energy+(player.grounded?DIFF.regenGround:DIFF.regenAir)*equipDef('cape').regen*dt);
-  // fisika
+  // fisika v1.8: gravitasi + hambatan udara (∝v²) + kabel pegas/pendulum/tegangan
   player.vy+=GRAV*dt;
+  if(!player.grounded){var dr=physDrag(player.vx,player.vy,dt);player.vx=dr[0];player.vy=dr[1];}
+  physHud.tension=0;physHud.tensionPct=0;
   // semua kabel aktif menarik bersamaan (kabel TERBARU paling kuat)
   for(var ci=player.cables.length-1;ci>=0;ci--){
     var cab=player.cables[ci];
@@ -791,16 +887,43 @@ function update(dt){
     var d=Math.hypot(dx,dy)||1;
     var ux=dx/d,uy=dy/d;
     var rank=player.cables.length-1-ci; // 0 = kabel terbaru
-    var pull=PULL*(CABLES[cab.type]||CABLES.standar).pull*equipDef('cape').pull*(rank===0?1:rank===1?.88:.76);
+    var cdef2=CABLES[cab.type]||CABLES.standar;
+    // winch: panjang istirahat kabel memendek pelan (kabel menggulung masuk)
+    cab.rest=Math.max(34,(cab.rest||d*PHYS.winch)-260*dt);
+    // pegas Hooke: gaya ∝ regangan (d-rest), kekakuan k∝1/panjang awal
+    var stretch=Math.max(0,d-cab.rest);
+    var springF=physSpringK(cab.len0||d,cdef2.pull)*stretch/100;
+    var pull=Math.min(4600,Math.max(PULL*.38,springF))*equipDef('cape').pull*(rank===0?1:rank===1?.88:.76);
     player.vx+=ux*pull*dt;player.vy+=uy*pull*dt;
+    // pendulum: komponen gravitasi tangensial bikin ayunan; kecepatan puncak di titik terendah
+    // (kekekalan energi: energi potensial di atas -> kinetik di bawah), periode ikut panjang kabel
+    var tx=-uy,ty=ux; // arah tangensial (tegak lurus kabel)
+    var gTang=GRAV*ty; // proyeksi gravitasi ke arah tangensial
+    player.vx+=tx*gTang*dt*.35;player.vy+=ty*gTang*dt*.35;
     // jangkar di atas: tambah gaya angkat biar komponen vertikal PASTI ngalahin gravitasi
     if(uy<-.12)player.vy-=1150*dt;
     // jaminan kecepatan menuju jangkar: kalau masih menjauh/pelan, ditarik masuk
     var vt=player.vx*ux+player.vy*uy;
     if(vt<320){var boost=(320-vt)*Math.min(1,dt*7);player.vx+=ux*boost;player.vy+=uy*boost;}
+    // tegangan kabel T=m(v_tangensial²/L + g·cosθ); θ dari vertikal, cosθ=-uy
+    var vRad=player.vx*ux+player.vy*uy;
+    var vTang=Math.hypot(player.vx-vRad*ux,player.vy-vRad*uy);
+    cab.tension=physTension(vTang,d,-uy);
+    var tLim=PHYS.tensionLimit*(cdef2.strength||1);
+    if(cab.tension>physHud.tension){physHud.tension=cab.tension;physHud.tensionPct=cab.tension/tLim;}
     cab.t+=dt;
-    if(d<40||cab.t>(cab.maxT||1.2))player.cables.splice(ci,1); // sampai/timeout, yg lain lanjut
+    if(cab.tension>tLim){ // tegangan berlebih: kabel meregang, lalu PUTUS (momentum tetap!)
+      cab.strain=(cab.strain||0)+dt*(cab.tension/tLim);
+      if(cab.strain>.32){
+        player.cables.splice(ci,1);
+        burst((player.x+cab.x)/2,(player.y+cab.y)/2,'#fb7185',16);shake=Math.max(shake,6);sfxMiss();
+        addFloater(player.x,player.y-46,'💥 KABEL PUTUS! Tegangan kegedean','#fb7185');
+        continue;
+      }
+    }else cab.strain=Math.max(0,(cab.strain||0)-dt*1.6);
+    if(d<40||cab.t>(cab.maxT||1.2))player.cables.splice(ci,1); // sampai/timeout, momentum lanjut
   }
+  physHud.speed=Math.hypot(player.vx,player.vy);
   // batas kecepatan biar tetap terkendali
   var sp=Math.hypot(player.vx,player.vy),MAX=980;
   if(sp>MAX){player.vx*=MAX/sp;player.vy*=MAX/sp;}
@@ -818,7 +941,7 @@ function update(dt){
     // dulu selama kabel aktif pemain bisa jatuh menembus tanah tanpa batas bawah)
     if(player.x>b.x-8&&player.x<b.x+b.w+8&&player.vy>=0&&prevBottom<=b.y+10&&player.y+player.r>=b.y){
       player.y=b.y-player.r;player.vy=0;
-      if(player.cables.length===0)player.vx*=Math.pow(.02,dt);
+      if(player.cables.length===0)player.vx*=Math.pow(.18,dt); // gesekan tanah: meluncur lalu berhenti pelan (inersia)
       player.grounded=true;
     }
   }
@@ -872,14 +995,14 @@ function update(dt){
           shootAt(o,DIFF.atk.proj,DIFF.atk.dmg,'#e879f9');
           o.state='idle';o.atkCd=DIFF.atk.cd*(0.85+Math.random()*.5);
         }else if(o.boss&&o.pattern==='spread'){
-          for(var spI=-2;spI<=2;spI++)shootAt(o,DIFF.atk.proj||320,DIFF.atk.dmg,'#fb7185',spI*.22);
+          var spN=o.phase2?3:2;for(var spI=-spN;spI<=spN;spI++)shootAt(o,(DIFF.atk.proj||320)*(o.phase2?1.25:1),DIFF.atk.dmg,'#fb7185',spI*.2);
           o.state='idle';o.atkCd=DIFF.atk.cd*.9;
         }else if(o.boss&&o.pattern==='summon'){
           if(orbs.length<7){spawnOrb('dasher',o.x-70,o.y+40);spawnOrb('shooter',o.x+70,o.y+40);}
           showBanner('👑 BOS MEMANGGIL ANAK BUAH!','');
           o.state='idle';o.atkCd=DIFF.atk.cd;
         }else{ // dash / lunge
-          var dashSp=(o.boss?DIFF.atk.dash*1.05:DIFF.atk.dash);
+          var dashSp=(o.boss?DIFF.atk.dash*(o.phase2?1.35:1.05):DIFF.atk.dash);
           o.dashVx=toPx/distP*dashSp;o.dashVy=toPy/distP*dashSp;
           o.state='dash';o.stateT=o.boss?.55:.45;sfxMonsterAtk();
         }
@@ -936,7 +1059,7 @@ function update(dt){
         if(o.boss){
           o.pattern=(o.summonCd-=DIFF.atk.cd)<=0?'summon':(Math.random()<.45?'spread':'dash');
           if(o.pattern==='summon')o.summonCd=9;
-          o.state='telegraph';o.stateT=DIFF.atk.tele*1.2;sfxMonsterAtk();
+          o.state='telegraph';o.stateT=DIFF.atk.tele*(o.phase2?.75:1.2);sfxMonsterAtk();
         }else if(o.type==='dasher'||(o.type==='shooter'&&DIFF.atk.proj>0)){
           o.state='telegraph';o.stateT=DIFF.atk.tele;sfxMonsterAtk();
         }else o.atkCd=DIFF.atk.cd;
@@ -948,10 +1071,12 @@ function update(dt){
     var speed=Math.hypot(player.vx,player.vy);
     if(dist<o.r+player.r+8){
       if(speed>DIFF.slashSpeed&&o.hitCd<=0){ // tebas sambil terbang cepat
-        var killed=damageMonster(o,j,slashDamage());
+        var killed=damageMonster(o,j,slashDamage()*(1+Math.min(.6,(speed-DIFF.slashSpeed)/900))); // damage naik ikut kecepatan terbang
         if(state!=='playing'||floorNum!==floorBefore)return;
-        if(!killed){ // monster masih hidup: terpental, pemain lanjut terbang
-          o.vx=(o.x-player.x)*4;o.vy=(o.y-player.y)*4-60;o.state='recover';o.stateT=.5;
+        if(!killed){ // monster masih hidup: terpental ikut massa (tank/bos berat, susah terpental)
+          var oMass=o.boss?6:o.type==='tank'?3.2:o.type==='swarm'||o.type==='bat'?.6:1;
+          o.vx=(o.x-player.x)*4/oMass+player.vx*.35/oMass;o.vy=(o.y-player.y)*4/oMass-60/oMass;o.state='recover';o.stateT=.5;
+          player.vx-=player.vx*.06*oMass;player.vy-=player.vy*.03*oMass; // recoil momentum ke pemain
           spawnTimer=Math.min(spawnTimer,.35);
         }
       }else if(speed<=DIFF.slashSpeed){
@@ -1186,7 +1311,7 @@ function draw(){
   var neb2=ctx.createRadialGradient(760-camX*.03,150,10,760-camX*.03,150,280);
   neb2.addColorStop(0,'rgba(232,121,249,.12)');neb2.addColorStop(1,'rgba(232,121,249,0)');
   ctx.fillStyle=neb2;ctx.fillRect(430,0,W-430,380);
-  for(var i=0;i<STARS.length;i++){var st=STARS[i];
+  for(var i=0;i<(save.quality==='hemat'?30:STARS.length);i++){var st=STARS[i];
     var sx=((st.x-camX*.06)%1100+1100)%1100-70;
     ctx.globalAlpha=.35+.6*Math.abs(Math.sin(nowMs/700+st.tw));
     ctx.fillStyle='#e0f2fe';ctx.beginPath();ctx.arc(sx,st.y,st.r,0,6.29);ctx.fill();}
@@ -1249,6 +1374,12 @@ function draw(){
     ctx.lineWidth=3;ctx.setLineDash([9,8]);ctx.beginPath();
     ctx.moveTo(player.x,player.y-8);ctx.lineTo(ex,ey);ctx.stroke();ctx.setLineDash([]);
     if(hit){ctx.strokeStyle='#fff';ctx.lineWidth=3;ctx.beginPath();ctx.arc(ex,ey,12,0,6.29);ctx.stroke();}
+    // perkiraan lintasan proyektil: kalau kabel lepas sekarang, momentum + gravitasi + drag
+    var pvx=player.vx+aim.dx*520,pvy=player.vy+aim.dy*520-60,px=player.x,py=player.y;
+    ctx.fillStyle='rgba(255,255,255,.75)';
+    for(var pi=0;pi<14;pi++){var pdt=.09;pvy+=GRAV*pdt;var pdr=physDrag(pvx,pvy,pdt);pvx=pdr[0];pvy=pdr[1];px+=pvx*pdt;py+=pvy*pdt;
+      if(py>472)break;ctx.globalAlpha=.8-pi*.05;ctx.beginPath();ctx.arc(px,py,3.2-pi*.12,0,6.29);ctx.fill();}
+    ctx.globalAlpha=1;
   }
   // kabel aktif (warna sesuai variasi kabel)
   if(player&&player.cables){
@@ -1256,7 +1387,7 @@ function draw(){
       var cc=player.cables[cb],cdef=CABLES[cc.type]||CABLES.standar;
       ctx.strokeStyle=cdef.color;ctx.globalAlpha=.28;ctx.lineWidth=8;ctx.lineCap='round';
       ctx.beginPath();ctx.moveTo(player.x,player.y-8);ctx.lineTo(cc.x,cc.y);ctx.stroke();ctx.globalAlpha=1;
-      ctx.strokeStyle=cdef.color;ctx.lineWidth=cc.type==='listrik'||cc.type==='api'?4:3;
+      var tPct=cc.tension/(PHYS.tensionLimit*(cdef.strength||1));ctx.strokeStyle=tPct>.85?'#fb7185':tPct>.62?'#fbbf24':cdef.color;ctx.lineWidth=(cc.type==='listrik'||cc.type==='api'?4:3)+(tPct>.85?1.5:0);
       ctx.shadowColor=cdef.color;ctx.shadowBlur=cc.type==='standar'?4:11;
       ctx.beginPath();ctx.moveTo(player.x,player.y-8);
       if(cc.type==='listrik'){ // zigzag petir
@@ -1267,6 +1398,18 @@ function draw(){
       ctx.lineTo(cc.x,cc.y);ctx.stroke();ctx.shadowBlur=0;
       ctx.fillStyle='#fbbf24';ctx.beginPath();ctx.arc(cc.x,cc.y,5,0,6.29);ctx.fill();
     }
+  }
+  // HUD fisika kecil: kecepatan + tegangan kabel tertinggi
+  if(state==='playing'&&player){
+    ctx.font='700 12px system-ui';ctx.textAlign='left';
+    ctx.fillStyle='rgba(2,10,24,.55)';ctx.fillRect(10,H-64,196,54);
+    ctx.fillStyle='#a5f3fc';ctx.fillText('🧲 Kecepatan: '+Math.round(physHud.speed/10)+' km/j*',18,H-44);
+    var tp=Math.min(1.25,physHud.tensionPct);
+    ctx.fillStyle=tp>.85?'#fb7185':tp>.62?'#fbbf24':'#94a3b8';
+    ctx.fillText('Tegangan kabel: '+Math.round(tp*100)+'%',18,H-28);
+    ctx.fillStyle='rgba(148,163,184,.5)';ctx.fillRect(18,H-22,170,5);
+    ctx.fillStyle=tp>.85?'#fb7185':tp>.62?'#fbbf24':'#2dd4bf';ctx.fillRect(18,H-22,170*Math.min(1,tp),5);
+    if(tp>.85&&Math.floor(performance.now()/160)%2===0){ctx.fillStyle='#fb7185';ctx.font='900 13px system-ui';ctx.fillText('⚠️ KABEL MAU PUTUS!',18,H-72);}
   }
   // monster (bisa menyerang!)
   for(var o=0;o<orbs.length;o++){
@@ -1287,7 +1430,7 @@ function draw(){
     ctx.fillStyle='rgba(2,6,18,.3)';
     ctx.beginPath();ctx.ellipse(ob.x,Math.min(476,ob.y+ob.r+46),ob.r*.85,6,0,0,6.29);ctx.fill();
     if(ob.boss){var aura=ctx.createRadialGradient(ob.x,ob.y,ob.r*.4,ob.x,ob.y,ob.r*2.1);
-      aura.addColorStop(0,'rgba(249,115,22,.4)');aura.addColorStop(1,'rgba(249,115,22,0)');
+      aura.addColorStop(0,ob.phase2?'rgba(239,68,68,.55)':'rgba(249,115,22,.4)');aura.addColorStop(1,'rgba(249,115,22,0)');
       ctx.fillStyle=aura;ctx.beginPath();ctx.arc(ob.x,ob.y,ob.r*2.1,0,6.29);ctx.fill();}
     // badan gradien + rim light
     var mg=ctx.createRadialGradient(ob.x-ob.r*.4,ob.y-ob.r*.45,ob.r*.15,ob.x,ob.y,ob.r*1.15);
@@ -1367,6 +1510,10 @@ function draw(){
       ctx.strokeStyle='rgba(250,204,21,.85)';ctx.lineWidth=3;ctx.setLineDash([6,6]);
       ctx.beginPath();ctx.arc(ob.x,ob.y,ob.r+9+Math.sin(performance.now()/60)*3,0,6.29);ctx.stroke();ctx.setLineDash([]);
     }
+    if(ob.prey>0){ctx.fillStyle='#a3e635';ctx.shadowColor='#a3e635';ctx.shadowBlur=8;
+      for(var pmi=0;pmi<ob.prey;pmi++){ctx.beginPath();
+        ctx.arc(ob.x+(pmi-(ob.prey-1)/2)*16,ob.y-ob.r-26,5,0,6.29);ctx.fill();}
+      ctx.shadowBlur=0;}
     // HP bar monster
     if(ob.maxHp>1||ob.hp<ob.maxHp){
       var bw=ob.boss?90:44;
@@ -1429,6 +1576,27 @@ function draw(){
     ctx.fillStyle='#fecaca';ctx.font='900 14px system-ui';ctx.textAlign='center';
     ctx.fillText(bossRef.name+'  HP '+Math.ceil(bossRef.hp)+'/'+bossRef.maxHp,W/2,76);
   }
+  if(announce&&state==='playing'){
+    ctx.save();ctx.translate(W/2,120);var ap=1+Math.sin(nowMs/90)*.06;ctx.scale(ap,ap);
+    ctx.globalAlpha=Math.min(1,announce.t*1.6);
+    ctx.shadowColor='rgba(251,113,133,.9)';ctx.shadowBlur=16;
+    ctx.fillStyle='#fda4af';ctx.font='1000 40px system-ui';ctx.textAlign='center';
+    ctx.fillText(announce.txt,0,0);ctx.restore();}
+  if(tutStep<3&&state==='playing'){
+    var tutTxt=tutStep===0?'🎓 Tahan joystick kanan, geser buat bidik, LEPAS buat nembak kabel!':
+      tutStep===1?'🎓 Bagus! Tembak kabel KEDUA pas masih terbang buat chain!':
+      '🎓 Tebas monster sambil terbang CEPAT! Tanda hijau = refund energi';
+    ctx.save();ctx.fillStyle='rgba(5,8,20,.78)';ctx.strokeStyle='rgba(45,212,191,.8)';ctx.lineWidth=2;
+    ctx.beginPath();if(ctx.roundRect)ctx.roundRect(W/2-340,H-64,680,44,14);else ctx.rect(W/2-340,H-64,680,44);
+    ctx.fill();ctx.stroke();
+    ctx.fillStyle='#99f6e4';ctx.font='800 19px system-ui';ctx.textAlign='center';
+    ctx.fillText(tutTxt,W/2,H-36);ctx.restore();}
+  if(paused&&state==='playing'){
+    ctx.fillStyle='rgba(5,8,20,.62)';ctx.fillRect(0,0,W,H);
+    ctx.fillStyle='#fff';ctx.font='1000 54px system-ui';ctx.textAlign='center';
+    ctx.fillText('⏸️ PAUSE',W/2,H/2-10);
+    ctx.font='700 20px system-ui';ctx.fillStyle='#99f6e4';
+    ctx.fillText('Tap tombol ⏸️ / tekan P buat lanjut',W/2,H/2+34);}
   // banner level/bos/lantai
   if(banner&&state==='playing'){
     ctx.globalAlpha=Math.min(1,banner.t);
@@ -1466,10 +1634,22 @@ function draw(){
 }
 function loop(ts){
   if(!lastTs)lastTs=ts;
-  var dt=Math.min(.033,(ts-lastTs)/1000);lastTs=ts;
-  update(dt);draw();
+  var rawDt=Math.min(.033,(ts-lastTs)/1000);lastTs=ts;
+  var dt=rawDt;
+  if(hitStop>0){hitStop-=rawDt;dt=rawDt*.08;} // hitstop freeze mikro
+  if(!paused)update(dt);
+  draw();
   requestAnimationFrame(loop);
 }
+function togglePause(){
+  if(state!=='playing')return;
+  paused=!paused;
+  document.getElementById('pauseBtn').textContent=paused?'▶️':'⏸️';
+}
+document.getElementById('pauseBtn').addEventListener('click',function(){initAudio();togglePause();});
+window.addEventListener('keydown',function(e){
+  if(e.key==='p'||e.key==='P'||e.key==='Escape')togglePause();
+});
 function gameOver(win){
   state='over';endWin=!!win;sfxEnd(endWin);
   document.getElementById('finalBox').classList.remove('hidden');
@@ -1491,12 +1671,13 @@ function gameOver(win){
   save.stats.playTime+=Math.floor(elapsed);persist();
   document.getElementById('ultBtn').classList.add('hidden');
   document.getElementById('finalNote').textContent=note;
-  renderSkins();renderShop();renderStatus();
+  renderSkins();renderShop();renderStatus();renderQuests();
   document.getElementById('startBtn').textContent='↻ MAIN LAGI';
   document.getElementById('overlay').classList.remove('hidden');
 }
 function start(){
   initAudio(); // tap pengguna: audio boleh mulai
+  paused=false;document.getElementById('pauseBtn').textContent='⏸️';
   reset();
   state='playing';
   document.getElementById('overlay').classList.add('hidden');
@@ -1718,6 +1899,16 @@ function renderStatus(){
 document.getElementById('statusToggle').addEventListener('click',function(){
   document.getElementById('statusBox').classList.toggle('hidden');renderStatus();
 });
+function renderQuality(){
+  document.getElementById('qualityToggle').textContent=
+    save.quality==='hemat'?'⚙️ KUALITAS: HEMAT (HP kentang)':'⚙️ KUALITAS: NORMAL';
+}
+document.getElementById('qualityToggle').addEventListener('click',function(){
+  save.quality=save.quality==='hemat'?'normal':'hemat';persist();renderQuality();
+});
+document.getElementById('questToggle').addEventListener('click',function(){
+  document.getElementById('questBox').classList.toggle('hidden');renderQuests();
+});
 document.getElementById('shopToggle').addEventListener('click',function(){
   document.getElementById('shopBox').classList.toggle('hidden');renderShop();
 });
@@ -1730,7 +1921,7 @@ function toMenu(){
   document.getElementById('hud').classList.add('hidden');
   document.getElementById('btns').classList.add('hidden');
   document.getElementById('ultBtn').classList.add('hidden');
-  renderSkins();renderShop();renderStatus();updateHUD();
+  renderSkins();renderShop();renderStatus();renderQuests();updateHUD();
 }
 document.getElementById('menuBtn').addEventListener('click',toMenu);
 document.getElementById('startBtn').addEventListener('click',start);
@@ -1739,7 +1930,7 @@ setMuted(muted);
 state='menu';player={x:480,y:430,vx:0,vy:0,r:14,grounded:true,cables:[],face:1,swing:0,
   energy:100,hp:100,level:1,xp:0,xpNext:60,invuln:0};
 projectiles=[];floaters=[];pickups=[];score=0;combo=0;bestCombo=0;elapsed=0;lives=3;wave=1;
-renderSkins();renderShop();renderStatus();
+renderSkins();renderShop();renderStatus();renderQuests();renderQuality();
 orbs=[];particles=[];slashes=[];shake=0;flashT=0;updateHUD();
 for(var i=0;i<4;i++)spawnOrb();
 resize();requestAnimationFrame(loop);
